@@ -9,7 +9,7 @@ Pengguna terdaftar yang membuat **Booking** untuk dirinya atau rombongan serta m
 _Avoid_: User, guest, climber, customer
 
 **Ranger**:
-Petugas lapangan di posko atau pos pendakian yang memverifikasi **Retribution**, mencatat **Check-In**, **Checkpoint Log**, dan **Check-Out**, serta memantau **SAR Board**.
+Petugas lapangan di posko atau pos pendakian yang memverifikasi **Retribution**, mencatat **Check-In**, **Checkpoint Log**, **Check-Out**, memperbarui kondisi cuaca **Trail**, serta memantau **SAR Board**.
 _Avoid_: Staff, operator, officer
 
 **Admin**:
@@ -19,7 +19,7 @@ _Avoid_: Superadmin, manager
 ## Jalur & Kuota
 
 **Trail**:
-Rute pendakian resmi di dalam taman nasional yang memiliki rangkaian **Checkpoint**, tarif **Retribution**, serta status operasional (`OPEN` atau `CLOSED`).
+Rute pendakian resmi di dalam taman nasional yang memiliki rangkaian **Checkpoint**, tarif flat **Retribution**, status operasional (`OPEN` atau `CLOSED`), serta kondisi cuaca lapangan (`CERAH`, `BERKABUT`, `HUJAN`, atau `BADAI`) yang diperbarui oleh **Ranger**.
 _Avoid_: Route, track, mountain, jalur gunung
 
 **Checkpoint**:
@@ -33,29 +33,29 @@ _Avoid_: Slot, capacity, stock
 ## Perizinan & Retribusi
 
 **Booking**:
-Pemesanan izin pendakian resmi untuk satu rombongan (1–10 orang) pada satu **Trail** dan tanggal masuk tertentu yang langsung berstatus `CONFIRMED` setelah mengunci **Daily Quota** sebesar jumlah **Booking Member**.
+Pemesanan izin pendakian resmi untuk satu rombongan (1–10 orang, durasi 1–5 hari) pada satu **Trail** dan tanggal masuk tertentu beserta kontak darurat rombongan. Statusnya berawal `CONFIRMED` (mengunci **Daily Quota**), dapat menjadi `CANCELLED` sebelum keberangkatan (mengembalikan **Daily Quota**), lalu berlanjut ke `CLIMBING` dan `COMPLETED`.
 _Avoid_: Order, reservation, ticket, trip
 
 **Booking Member**:
-Individu pendaki yang terdaftar dalam satu **Booking**, terdiri dari ketua rombongan beserta anggota lain dan kontak daruratnya.
+Individu pendaki yang terdaftar dalam satu **Booking** dengan nama lengkap, nomor identitas unik dalam rombongan, nomor telepon, dan penanda ketua rombongan.
 _Avoid_: Passenger, participant, member hiker
 
 **e-Simaksi**:
-Surat izin masuk kawasan konservasi digital untuk sebuah **Booking** yang memuat kode booking unik, QR code, daftar **Booking Member**, dan status pendakian terkini.
+Surat izin masuk kawasan konservasi digital untuk sebuah **Booking** yang memuat kode booking unik, QR code verifikasi, daftar **Booking Member**, dan status pendakian terkini.
 _Avoid_: Permit, pass, voucher
 
 **Retribution**:
-Estimasi biaya resmi penerimaan negara bukan pajak (PNBP) untuk satu **Booking** yang dihitung dari tarif **Trail** dan diverifikasi status bayarnya (`UNPAID` atau `PAID`) oleh **Ranger** saat **Check-In**.
+Estimasi biaya resmi penerimaan negara bukan pajak (PNBP) untuk satu **Booking** yang dihitung dari tarif flat **Trail** dikalikan jumlah **Booking Member** dan durasi hari, lalu diverifikasi status bayarnya (`UNPAID` atau `PAID`) oleh **Ranger** saat **Check-In**.
 _Avoid_: Fee, invoice, payment
 
 ## Operasional Lapangan & SAR
 
 **Check-In**:
-Pencatatan keberangkatan resmi sebuah **Booking** di basecamp oleh **Ranger** yang mengubah status pendakian menjadi aktif di gunung (`CLIMBING`).
+Pencatatan keberangkatan resmi sebuah **Booking** berstatus `CONFIRMED` di basecamp oleh **Ranger** saat **Trail** berstatus `OPEN`, yang memverifikasi **Retribution** dan mengubah status pendakian menjadi aktif di gunung (`CLIMBING`).
 _Avoid_: Start, departure, scan-in
 
 **Checkpoint Log**:
-Catatan pergerakan sebuah **Booking** saat melintasi **Checkpoint** tertentu yang direkam oleh **Ranger** di lapangan.
+Catatan fleksibel (tidak terikat urutan ketat) pergerakan sebuah **Booking** saat melintasi **Checkpoint** tertentu yang direkam oleh **Ranger**; log terbaru menentukan posisi terakhir rombongan di **SAR Board**.
 _Avoid_: Tracking event, ping, activity log
 
 **Check-Out**:
@@ -63,9 +63,9 @@ Pencatatan kepulangan resmi sebuah **Booking** di basecamp oleh **Ranger** (bole
 _Avoid_: Finish, arrival, scan-out
 
 **SAR Board**:
-Tampilan pemantauan keselamatan yang menampilkan semua **Booking** berstatus `CLIMBING`, peringatan **Overdue**, serta peringatan evakuasi bila **Trail** ditutup darurat (`CLOSED`).
+Tampilan pemantauan keselamatan yang menampilkan semua **Booking** berstatus `CLIMBING`, posisi **Checkpoint Log** terbaru, peringatan **Overdue**, serta peringatan evakuasi bila **Trail** ditutup darurat (`CLOSED`).
 _Avoid_: Dashboard, tracker, monitor
 
 **Overdue**:
-Kondisi keterlambatan real-time ketika sebuah **Booking** berstatus `CLIMBING` telah melewati batas waktu perkiraan turunnya.
+Kondisi keterlambatan real-time ketika sebuah **Booking** berstatus `CLIMBING` telah melewati batas waktu perkiraan turunnya (pukul 18:00 WIB pada tanggal turun).
 _Avoid_: Late, missing, expired
