@@ -107,13 +107,13 @@ func New(cfg Config) (*App, error) {
 		"booking_new.html":      {"templates/layout.html", "templates/booking_new.html"},
 		"hiker_dashboard.html":  {"templates/layout.html", "templates/hiker_dashboard.html"},
 		"ranger_dashboard.html": {"templates/layout.html", "templates/ranger_dashboard.html"},
+		"sar_page.html":         {"templates/layout.html", "templates/sar_board.html", "templates/sar_page.html"},
 		"login.html":            {"templates/layout.html", "templates/login.html"},
 		"register.html":         {"templates/layout.html", "templates/register.html"},
 		"role_shell.html":       {"templates/layout.html", "templates/role_shell.html"},
 		"error.html":            {"templates/layout.html", "templates/error.html"},
-		"quota_board.html": {
-			"templates/quota_board.html",
-		},
+		"quota_board.html":      {"templates/quota_board.html"},
+		"sar_board.html":        {"templates/sar_board.html"},
 	}
 
 	parsed := make(map[string]*template.Template, len(pageFiles))
@@ -121,6 +121,8 @@ func New(cfg Config) (*App, error) {
 		rootName := "layout"
 		if name == "quota_board.html" {
 			rootName = "quota_board"
+		} else if name == "sar_board.html" {
+			rootName = "sar_board"
 		}
 		tmpl, err := template.New(rootName).Funcs(funcs).ParseFS(templatesFS, files...)
 		if err != nil {
@@ -179,6 +181,8 @@ func (a *App) Handler() http.Handler {
 	r.Group(func(r chi.Router) {
 		r.Use(a.requireRole("RANGER", "ADMIN"))
 		r.Get("/ranger", a.handleRangerDashboard)
+		r.Get("/ranger/sar", a.handleSARPage)
+		r.Get("/ranger/partials/sar-board", a.handleSARBoardPartial)
 		r.Post("/ranger/bookings/{code}/check-in", a.handleRangerCheckIn)
 		r.Post("/ranger/bookings/{code}/checkpoint", a.handleRangerCheckpointLog)
 		r.Post("/ranger/bookings/{code}/check-out", a.handleRangerCheckOut)

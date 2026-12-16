@@ -89,6 +89,9 @@
             <a href="/ranger" class="rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/ranger"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
               Posko Ranger
             </a>
+            <a href="/ranger/sar" class="rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/ranger/sar"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              SAR Board
+            </a>
             {{end}}
             {{if hasRole .User "ADMIN"}}
             <a href="/admin" class="rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/admin"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
