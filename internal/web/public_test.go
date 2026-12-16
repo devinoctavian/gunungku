@@ -30,6 +30,7 @@ func TestPublicHomeShowsTrailsWeatherAnd14DayDailyQuotasWithFilters(t *testing.T
 		"HUJAN",
 		"Rp 29.000",
 		"Rp 32.000",
+		"57/60",
 		"60/60",
 		"50/50",
 		"35/35",
@@ -41,13 +42,16 @@ func TestPublicHomeShowsTrailsWeatherAnd14DayDailyQuotasWithFilters(t *testing.T
 		}
 	}
 
-	// HTMX partial filter by trail=cibodas and days=7.
+	// HTMX partial filter by trail=cibodas and days=7 pushes full URL (never /partials/...).
 	freq := httptest.NewRequest(http.MethodGet, "/partials/quotas?trail=cibodas&days=7", nil)
 	frec := httptest.NewRecorder()
 	h.ServeHTTP(frec, freq)
 
 	if frec.Code != http.StatusOK {
 		t.Fatalf("expected 200 OK for /partials/quotas, got %d", frec.Code)
+	}
+	if push := frec.Header().Get("HX-Push-Url"); push != "/?trail=cibodas&days=7" {
+		t.Fatalf("expected HX-Push-Url=/?trail=cibodas&days=7, got %q", push)
 	}
 	fbody := frec.Body.String()
 	if !strings.Contains(fbody, "Jalur Cibodas") {

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -55,6 +56,32 @@ func TestAdminCanManageTrailsCheckpointsQuotasAndEmergencyClosure(t *testing.T) 
 	}, adminCookie)
 	if cpRec.Code != http.StatusSeeOther {
 		t.Fatalf("expected 303 on add checkpoint, got %d: %s", cpRec.Code, cpRec.Body.String())
+	}
+
+	// Admin updates the newly added checkpoint (rename + mark as basecamp).
+	var pangrangoCPID int64
+	if err := conn.QueryRow(`
+		SELECT c.id FROM checkpoints c JOIN trails t ON t.id = c.trail_id
+		WHERE t.slug = 'pangrango' AND c.sequence_order = 1`,
+	).Scan(&pangrangoCPID); err != nil {
+		t.Fatalf("lookup pangrango checkpoint: %v", err)
+	}
+	cpUpdRec := postForm(h, "/admin/trails/pangrango/checkpoints/"+strconv.FormatInt(pangrangoCPID, 10), url.Values{
+		"name":           {"Basecamp Pangrango"},
+		"sequence_order": {"1"},
+		"elevation_m":    {"1450"},
+		"is_basecamp":    {"1"},
+	}, adminCookie)
+	if cpUpdRec.Code != http.StatusSeeOther {
+		t.Fatalf("expected 303 on update checkpoint, got %d: %s", cpUpdRec.Code, cpUpdRec.Body.String())
+	}
+	var updatedCPName string
+	var updatedCPBasecamp bool
+	if err := conn.QueryRow("SELECT name, is_basecamp FROM checkpoints WHERE id = ?", pangrangoCPID).Scan(&updatedCPName, &updatedCPBasecamp); err != nil {
+		t.Fatalf("verify updated checkpoint: %v", err)
+	}
+	if updatedCPName != "Basecamp Pangrango" || !updatedCPBasecamp {
+		t.Fatalf("unexpected updated checkpoint: name=%q is_basecamp=%v", updatedCPName, updatedCPBasecamp)
 	}
 
 	quotaRec := postForm(h, "/admin/quotas", url.Values{

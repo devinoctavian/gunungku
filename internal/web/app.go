@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/devinoctavian/gunungku/internal/auth"
@@ -44,13 +45,18 @@ type App struct {
 	templates map[string]*template.Template
 }
 
-type baseViewData struct {
-	Title       string
+type nodeTelemetry struct {
 	NodeName    string
 	DBHealthy   bool
 	DBLatencyMS float64
-	User        *auth.Claims
-	CurrentPath string
+}
+
+type baseViewData struct {
+	nodeTelemetry
+	Title            string
+	User             *auth.Claims
+	CurrentPath      string
+	IsOperateSurface bool
 }
 
 type trailSummary struct {
@@ -201,6 +207,7 @@ func (a *App) Handler() http.Handler {
 		r.Post("/admin/trails/{slug}", a.handleAdminUpdateTrail)
 		r.Post("/admin/trails/{slug}/status", a.handleAdminToggleTrailStatus)
 		r.Post("/admin/trails/{slug}/checkpoints", a.handleAdminAddCheckpoint)
+		r.Post("/admin/trails/{slug}/checkpoints/{id}", a.handleAdminUpdateCheckpoint)
 		r.Post("/admin/quotas", a.handleAdminUpsertQuotas)
 		r.Get("/admin/reports", a.handleAdminReports)
 		r.Get("/admin/health", a.handleAdminHealth)
@@ -257,16 +264,37 @@ func claimsFromContext(ctx context.Context) *auth.Claims {
 	return claims
 }
 
-func (a *App) newBaseViewData(r *http.Request, title string) baseViewData {
-	latency, pingErr := db.PingLatency(r.Context(), a.db)
+func (a *App) measureDB(ctx context.Context) nodeTelemetry {
+	latency, pingErr := db.PingLatency(ctx, a.db)
 	ms := math.Round(float64(latency.Microseconds())/10.0) / 100.0
-	return baseViewData{
-		Title:       title,
+	return nodeTelemetry{
 		NodeName:    a.nodeName,
 		DBHealthy:   pingErr == nil,
 		DBLatencyMS: ms,
-		User:        claimsFromContext(r.Context()),
-		CurrentPath: r.URL.Path,
+	}
+}
+
+func (a *App) newBaseViewData(r *http.Request, title string) baseViewData {
+	path := r.URL.Path
+	isOperate := strings.HasPrefix(path, "/ranger") || strings.HasPrefix(path, "/admin")
+	return baseViewData{
+		nodeTelemetry:    a.measureDB(r.Context()),
+		Title:            title,
+		User:             claimsFromContext(r.Context()),
+		CurrentPath:      path,
+		IsOperateSurface: isOperate,
+	}
+}
+
+func (a *App) renderPartial(w http.ResponseWriter, tmplName, blockName string, data any) {
+	tmpl, ok := a.templates[tmplName]
+	if !ok {
+		http.Error(w, "template tidak ditemukan", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := tmpl.ExecuteTemplate(w, blockName, data); err != nil {
+		http.Error(w, "gagal merender komponen", http.StatusInternalServerError)
 	}
 }
 
@@ -299,24 +327,23 @@ func (a *App) renderError(w http.ResponseWriter, r *http.Request, status int, he
 }
 
 func (a *App) handleHealth(w http.ResponseWriter, r *http.Request) {
-	latency, err := db.PingLatency(r.Context(), a.db)
+	tel := a.measureDB(r.Context())
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 
-	if err != nil {
+	if !tel.DBHealthy {
 		w.WriteHeader(http.StatusServiceUnavailable)
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"status": "degraded",
-			"node":   a.nodeName,
+			"node":   tel.NodeName,
 		})
 		return
 	}
 
-	ms := math.Round(float64(latency.Microseconds())/10.0) / 100.0
 	w.WriteHeader(http.StatusOK)
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"status":        "ok",
-		"node":          a.nodeName,
-		"db_latency_ms": ms,
+		"node":          tel.NodeName,
+		"db_latency_ms": tel.DBLatencyMS,
 	})
 }
 

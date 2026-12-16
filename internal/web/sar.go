@@ -81,15 +81,14 @@ func (a *App) handleSARBoardPartial(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tmpl, ok := a.templates["sar_board.html"]
-	if !ok {
-		http.Error(w, "template tidak ditemukan", http.StatusInternalServerError)
-		return
+	if r.Header.Get("HX-Trigger") != "sar-board" {
+		pushURL := "/ranger/sar"
+		if r.URL.RawQuery != "" {
+			pushURL = "/ranger/sar?" + r.URL.RawQuery
+		}
+		w.Header().Set("HX-Push-Url", pushURL)
 	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := tmpl.ExecuteTemplate(w, "sar_board", board); err != nil {
-		http.Error(w, "gagal merender SAR Board", http.StatusInternalServerError)
-	}
+	a.renderPartial(w, "sar_board.html", "sar_board", board)
 }
 
 func (a *App) loadSARBoardData(ctx context.Context, trailFilter string, overdueOnly bool) (sarBoardViewData, error) {

@@ -62,7 +62,6 @@ type simaksiCheckpointView struct {
 type checkpointOption struct {
 	ID        int64
 	TrailName string
-	TrailSlug string
 	Name      string
 }
 
@@ -131,15 +130,12 @@ func (a *App) handleQuotasPartial(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tmpl, ok := a.templates["quota_board.html"]
-	if !ok {
-		http.Error(w, "template tidak ditemukan", http.StatusInternalServerError)
-		return
+	pushURL := "/"
+	if r.URL.RawQuery != "" {
+		pushURL = "/?" + r.URL.RawQuery
 	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := tmpl.ExecuteTemplate(w, "quota_board", board); err != nil {
-		http.Error(w, "gagal merender papan kuota", http.StatusInternalServerError)
-	}
+	w.Header().Set("HX-Push-Url", pushURL)
+	a.renderPartial(w, "quota_board.html", "quota_board", board)
 }
 
 func (a *App) handleSimaksiLookup(w http.ResponseWriter, r *http.Request) {
@@ -162,7 +158,6 @@ func (a *App) handleSimaksiDetail(w http.ResponseWriter, r *http.Request) {
 		bookingID        int64
 		ownerUserID      int64
 		trailID          int64
-		exitTrailID      sql.NullInt64
 		climbDate        time.Time
 		exitDate         time.Time
 		memberCount      int
@@ -179,7 +174,7 @@ func (a *App) handleSimaksiDetail(w http.ResponseWriter, r *http.Request) {
 	)
 
 	err := a.db.QueryRowContext(r.Context(), `
-		SELECT b.id, b.user_id, b.trail_id, b.exit_trail_id, b.climb_date, b.exit_date,
+		SELECT b.id, b.user_id, b.trail_id, b.climb_date, b.exit_date,
 		       b.member_count, b.retribution_total_idr, b.retribution_status, b.status,
 		       b.emergency_contact_name, b.emergency_contact_phone, b.expected_return_at,
 		       t.name, t.slug, t.status, et.name
@@ -189,7 +184,7 @@ func (a *App) handleSimaksiDetail(w http.ResponseWriter, r *http.Request) {
 		WHERE b.booking_code = ?`,
 		code,
 	).Scan(
-		&bookingID, &ownerUserID, &trailID, &exitTrailID, &climbDate, &exitDate,
+		&bookingID, &ownerUserID, &trailID, &climbDate, &exitDate,
 		&memberCount, &retributionTotal, &retributionState, &status,
 		&emergencyName, &emergencyPhone, &expectedReturnAt,
 		&trailName, &trailSlug, &trailStatus, &exitTrailName,
@@ -268,7 +263,7 @@ func (a *App) handleSimaksiDetail(w http.ResponseWriter, r *http.Request) {
 	if isRangerView {
 		allTrails = a.loadAllTrails(r)
 		optRows, optErr := a.db.QueryContext(r.Context(), `
-			SELECT c.id, t.name, t.slug, c.name
+			SELECT c.id, t.name, c.name
 			FROM checkpoints c
 			JOIN trails t ON t.id = c.trail_id
 			ORDER BY (t.id = ?) DESC, t.id ASC, c.sequence_order ASC`,
@@ -278,7 +273,7 @@ func (a *App) handleSimaksiDetail(w http.ResponseWriter, r *http.Request) {
 			defer optRows.Close()
 			for optRows.Next() {
 				var opt checkpointOption
-				if scanErr := optRows.Scan(&opt.ID, &opt.TrailName, &opt.TrailSlug, &opt.Name); scanErr == nil {
+				if scanErr := optRows.Scan(&opt.ID, &opt.TrailName, &opt.Name); scanErr == nil {
 					cpOptions = append(cpOptions, opt)
 				}
 			}

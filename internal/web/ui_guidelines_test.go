@@ -34,6 +34,8 @@ func TestAllRoutesComplyWithDesignGuideAndAntiSlopFloor(t *testing.T) {
 
 	bannedTokens := []string{
 		"border-l-4",
+		"placeholder:text-[#47544D]/70",
+		"hx-push-url=\"true\"",
 		"🔥",
 		"⛰️",
 		"🚨",

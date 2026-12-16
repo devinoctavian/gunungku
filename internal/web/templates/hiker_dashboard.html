@@ -71,7 +71,7 @@
                   e-Simaksi
                 </a>
                 {{if .CanCancel}}
-                <form method="post" action="/bookings/{{.BookingCode}}/cancel">
+                <form method="post" action="/bookings/{{.BookingCode}}/cancel" onsubmit="return window.confirm('Batalkan booking ini dan kembalikan kuota harian?')">
                   <input type="hidden" name="return_to" value="/hiker">
                   <button type="submit" class="rounded-lg border border-[#B91C1C]/40 bg-[#FEF2F2] px-3 py-1.5 text-xs font-semibold text-[#B91C1C] hover:bg-[#FEE2E2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]">
                     Batalkan

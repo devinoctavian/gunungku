@@ -84,6 +84,9 @@ func TestSARBoardShowsActiveHikersCheckpointStripAndDeterministicOverdueClock(t 
 	if pRec.Code != http.StatusOK {
 		t.Fatalf("expected 200 on /ranger/partials/sar-board, got %d", pRec.Code)
 	}
+	if push := pRec.Header().Get("HX-Push-Url"); push != "/ranger/sar?overdue=1" {
+		t.Fatalf("expected HX-Push-Url=/ranger/sar?overdue=1, got %q", push)
+	}
 	pBody := pRec.Body.String()
 	if !strings.Contains(pBody, "GNK-DEMO-OVERDUE1") || !strings.Contains(pBody, "GNK-DEMO-ACTIVE01") {
 		t.Fatalf("expected both active teams to be OVERDUE at 2026-12-17 18:05 WIB: %s", pBody)

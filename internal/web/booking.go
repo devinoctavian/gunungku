@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -28,9 +29,9 @@ type bookingNewViewData struct {
 	ExitDate          string
 	EmergencyName     string
 	EmergencyPhone    string
+	LeaderIndex       int
 	Members           []bookingMemberInput
 	Error             string
-	StatusCode        int
 }
 
 type hikerBookingRow struct {
@@ -117,6 +118,13 @@ func (a *App) handleBookingCreate(w http.ResponseWriter, r *http.Request) {
 	identities := r.Form["member_identity"]
 	phones := r.Form["member_phone"]
 
+	leaderIdx := 0
+	if rawLeader := strings.TrimSpace(r.FormValue("leader_index")); rawLeader != "" {
+		if parsedIdx, parseErr := strconv.Atoi(rawLeader); parseErr == nil && parsedIdx >= 0 && parsedIdx < len(names) {
+			leaderIdx = parsedIdx
+		}
+	}
+
 	members := make([]bookingMemberInput, 0, len(names))
 	for i := range names {
 		var idNum, phone string
@@ -141,6 +149,7 @@ func (a *App) handleBookingCreate(w http.ResponseWriter, r *http.Request) {
 		ExitDate:          exitDateStr,
 		EmergencyName:     emergencyName,
 		EmergencyPhone:    emergencyPhone,
+		LeaderIndex:       leaderIdx,
 		Members:           members,
 	}
 	if len(viewBase.Members) == 0 {
@@ -284,7 +293,7 @@ func (a *App) handleBookingCreate(w http.ResponseWriter, r *http.Request) {
 		if _, err := tx.ExecContext(r.Context(),
 			`INSERT INTO booking_members (booking_id, full_name, identity_number, phone, is_leader)
 			 VALUES (?, ?, ?, ?, ?)`,
-			bookingID, m.FullName, m.IdentityNumber, m.Phone, i == 0,
+			bookingID, m.FullName, m.IdentityNumber, m.Phone, i == leaderIdx,
 		); err != nil {
 			fail(http.StatusInternalServerError, "Gagal menyimpan data anggota rombongan.")
 			return

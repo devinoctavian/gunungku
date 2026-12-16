@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/devinoctavian/gunungku/internal/config"
 	"github.com/go-chi/chi/v5"
@@ -321,7 +320,7 @@ func (a *App) handleRangerTrailWeather(w http.ResponseWriter, r *http.Request) {
 
 	if _, err := a.db.ExecContext(r.Context(),
 		"UPDATE trails SET weather_condition = ?, weather_note = ?, updated_at = ? WHERE id = ?",
-		cond, note, time.Now().In(config.WIBLocation()), trailID,
+		cond, note, a.now().In(config.WIBLocation()), trailID,
 	); err != nil {
 		a.renderError(w, r, http.StatusInternalServerError, "Gangguan Sistem", "Gagal memperbarui kondisi cuaca jalur.")
 		return

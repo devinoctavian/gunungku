@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"html/template"
-	"math"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -12,13 +11,13 @@ import (
 	"time"
 
 	"github.com/devinoctavian/gunungku/internal/config"
-	"github.com/devinoctavian/gunungku/internal/db"
 	"github.com/go-chi/chi/v5"
 )
 
 var trailSlugPattern = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 
 type adminCheckpointView struct {
+	ID            int64
 	Name          string
 	SequenceOrder int
 	ElevationM    int
@@ -68,19 +67,17 @@ type adminReportsViewData struct {
 }
 
 type adminHealthData struct {
-	NodeName        string
-	DBHealthy       bool
-	DBLatencyMS     float64
-	DBVersion       string
-	CheckedAtWIB    string
-	MaxOpenConns    int
-	OpenConns       int
-	InUse           int
-	Idle            int
-	WaitCount       int64
-	WaitDurationMS  int64
-	MaxIdleClosed   int64
-	MaxLifeClosed   int64
+	nodeTelemetry
+	DBVersion      string
+	CheckedAtWIB   string
+	MaxOpenConns   int
+	OpenConns      int
+	InUse          int
+	Idle           int
+	WaitCount      int64
+	WaitDurationMS int64
+	MaxIdleClosed  int64
+	MaxLifeClosed  int64
 }
 
 type adminHealthPageData struct {
@@ -256,6 +253,52 @@ func (a *App) handleAdminAddCheckpoint(w http.ResponseWriter, r *http.Request) {
 		trailID, name, seqOrder, elev, isBasecamp,
 	); err != nil {
 		a.renderError(w, r, http.StatusUnprocessableEntity, "Gagal Menambah Checkpoint", "Pastikan nomor urut checkpoint belum digunakan pada jalur ini.")
+		return
+	}
+
+	http.Redirect(w, r, "/admin?saved=checkpoint", http.StatusSeeOther)
+}
+
+func (a *App) handleAdminUpdateCheckpoint(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil {
+		a.renderError(w, r, http.StatusBadRequest, "Input Tidak Valid", "Formulir ubah Checkpoint tidak valid.")
+		return
+	}
+	slug := strings.TrimSpace(chi.URLParam(r, "slug"))
+	cpID, errID := strconv.ParseInt(strings.TrimSpace(chi.URLParam(r, "id")), 10, 64)
+	name := strings.TrimSpace(r.FormValue("name"))
+	seqOrder, err1 := strconv.Atoi(strings.TrimSpace(r.FormValue("sequence_order")))
+	elev, err2 := strconv.Atoi(strings.TrimSpace(r.FormValue("elevation_m")))
+	bcRaw := strings.ToLower(strings.TrimSpace(r.FormValue("is_basecamp")))
+	isBasecamp := bcRaw == "1" || bcRaw == "true" || bcRaw == "on"
+
+	if errID != nil || cpID <= 0 || name == "" || err1 != nil || seqOrder <= 0 || err2 != nil || elev <= 0 {
+		a.renderError(w, r, http.StatusUnprocessableEntity, "Data Checkpoint Tidak Valid", "Nama, nomor urut positif, dan elevasi positif wajib diisi.")
+		return
+	}
+
+	var trailID int64
+	if err := a.db.QueryRowContext(r.Context(), "SELECT id FROM trails WHERE slug = ?", slug).Scan(&trailID); err == sql.ErrNoRows {
+		a.renderError(w, r, http.StatusNotFound, "Trail Tidak Ditemukan", "Trail "+slug+" tidak terdaftar.")
+		return
+	}
+
+	var existingID int64
+	if err := a.db.QueryRowContext(r.Context(),
+		"SELECT id FROM checkpoints WHERE id = ? AND trail_id = ?",
+		cpID, trailID,
+	).Scan(&existingID); err == sql.ErrNoRows {
+		a.renderError(w, r, http.StatusNotFound, "Checkpoint Tidak Ditemukan", "Checkpoint tidak ditemukan pada jalur ini.")
+		return
+	}
+
+	if _, err := a.db.ExecContext(r.Context(),
+		`UPDATE checkpoints
+		 SET name = ?, sequence_order = ?, elevation_m = ?, is_basecamp = ?
+		 WHERE id = ? AND trail_id = ?`,
+		name, seqOrder, elev, isBasecamp, cpID, trailID,
+	); err != nil {
+		a.renderError(w, r, http.StatusUnprocessableEntity, "Gagal Memperbarui Checkpoint", "Pastikan nomor urut tidak bentrok dengan checkpoint lain di jalur ini.")
 		return
 	}
 
@@ -480,22 +523,13 @@ func (a *App) handleAdminHealth(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) handleAdminHealthPartial(w http.ResponseWriter, r *http.Request) {
-	tmpl, ok := a.templates["admin_health_panel.html"]
-	if !ok {
-		http.Error(w, "template tidak ditemukan", http.StatusInternalServerError)
-		return
-	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := tmpl.ExecuteTemplate(w, "admin_health_panel", a.collectHealthData(r)); err != nil {
-		http.Error(w, "gagal merender panel kesehatan node", http.StatusInternalServerError)
-	}
+	a.renderPartial(w, "admin_health_panel.html", "admin_health_panel", a.collectHealthData(r))
 }
 
 func (a *App) collectHealthData(r *http.Request) adminHealthData {
-	latency, err := db.PingLatency(r.Context(), a.db)
-	ms := math.Round(float64(latency.Microseconds())/10.0) / 100.0
+	tel := a.measureDB(r.Context())
 	var dbVersion string
-	if err == nil {
+	if tel.DBHealthy {
 		_ = a.db.QueryRowContext(r.Context(), "SELECT VERSION()").Scan(&dbVersion)
 	}
 	if dbVersion == "" {
@@ -504,9 +538,7 @@ func (a *App) collectHealthData(r *http.Request) adminHealthData {
 	stats := a.db.Stats()
 
 	return adminHealthData{
-		NodeName:       a.nodeName,
-		DBHealthy:      err == nil,
-		DBLatencyMS:    ms,
+		nodeTelemetry:  tel,
 		DBVersion:      dbVersion,
 		CheckedAtWIB:   a.now().In(config.WIBLocation()).Format("02 Jan 2006 15:04:05 WIB"),
 		MaxOpenConns:   stats.MaxOpenConnections,
@@ -542,7 +574,7 @@ func (a *App) loadAdminTrails(r *http.Request) []adminTrailView {
 	}
 
 	cpRows, err := a.db.QueryContext(r.Context(),
-		`SELECT trail_id, name, sequence_order, elevation_m, is_basecamp
+		`SELECT id, trail_id, name, sequence_order, elevation_m, is_basecamp
 		 FROM checkpoints
 		 ORDER BY trail_id ASC, sequence_order ASC`,
 	)
@@ -551,7 +583,7 @@ func (a *App) loadAdminTrails(r *http.Request) []adminTrailView {
 		for cpRows.Next() {
 			var tid int64
 			var cp adminCheckpointView
-			if scanErr := cpRows.Scan(&tid, &cp.Name, &cp.SequenceOrder, &cp.ElevationM, &cp.IsBasecamp); scanErr == nil {
+			if scanErr := cpRows.Scan(&cp.ID, &tid, &cp.Name, &cp.SequenceOrder, &cp.ElevationM, &cp.IsBasecamp); scanErr == nil {
 				if idx, ok := idxByID[tid]; ok {
 					trails[idx].Checkpoints = append(trails[idx].Checkpoints, cp)
 				}

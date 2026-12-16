@@ -136,9 +136,36 @@
     </div>
   </header>
 
-  <main id="main-content" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-    {{block "content" .}}{{end}}
-  </main>
+  <div class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 {{if .IsOperateSurface}}flex flex-col gap-6 lg:flex-row lg:items-start{{end}}">
+    {{if .IsOperateSurface}}
+    <aside aria-label="Menu Operasional" class="no-print w-full shrink-0 lg:w-56">
+      <nav class="rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-2.5 space-y-1">
+        <a href="/ranger" class="block rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/ranger"}}bg-[#1B4D3E] text-white{{else}}text-[#141A17] hover:bg-[#ECEFE8]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          Posko Ranger
+        </a>
+        <a href="/ranger/sar" class="block rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/ranger/sar"}}bg-[#1B4D3E] text-white{{else}}text-[#141A17] hover:bg-[#ECEFE8]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          SAR Board Live
+        </a>
+        {{if hasRole .User "ADMIN"}}
+        <div class="my-1.5 border-t border-[#D8DFD4]"></div>
+        <a href="/admin" class="block rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/admin"}}bg-[#1B4D3E] text-white{{else}}text-[#141A17] hover:bg-[#ECEFE8]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          Admin Master &amp; Kuota
+        </a>
+        <a href="/admin/reports" class="block rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/admin/reports"}}bg-[#1B4D3E] text-white{{else}}text-[#141A17] hover:bg-[#ECEFE8]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          Laporan &amp; PNBP
+        </a>
+        <a href="/admin/health" class="block rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/admin/health"}}bg-[#1B4D3E] text-white{{else}}text-[#141A17] hover:bg-[#ECEFE8]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          System Health
+        </a>
+        {{end}}
+      </nav>
+    </aside>
+    {{end}}
+
+    <main id="main-content" class="min-w-0 flex-1">
+      {{block "content" .}}{{end}}
+    </main>
+  </div>
 
   <footer class="border-t border-[#D8DFD4] bg-[#FFFFFF]">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-[#47544D] sm:px-6">

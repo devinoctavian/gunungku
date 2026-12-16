@@ -43,13 +43,14 @@ func TestHikerBookingFlowCalculatesRetributionDeductsQuotaAndRendersSimaksi(t *t
 		t.Fatalf("expected 200 on GET /bookings/new, got %d", formRec.Code)
 	}
 
-	// Submit 3-person 2-day booking: 29000 * 3 * 2 = 174000.
+	// Submit 3-person 2-day booking with second member chosen as leader: 29000 * 3 * 2 = 174000.
 	form := url.Values{
 		"trail_slug":              {"cibodas"},
 		"climb_date":              {"2026-12-20"},
 		"exit_date":               {"2026-12-21"},
 		"emergency_contact_name":  {"Ibu Dewi"},
 		"emergency_contact_phone": {"081200009999"},
+		"leader_index":            {"1"},
 		"member_name":             {"Raka Pratama", "Dina Kartika", "Yoga Saputra"},
 		"member_identity":         {"3273011001990001", "3273011001990009", "3273011001990010"},
 		"member_phone":            {"081234567890", "081234567898", "081234567899"},
@@ -77,6 +78,20 @@ func TestHikerBookingFlowCalculatesRetributionDeductsQuotaAndRendersSimaksi(t *t
 	}
 	if rem != 57 {
 		t.Fatalf("expected remaining_quota = 57, got %d", rem)
+	}
+
+	var leaderName string
+	if err := conn.QueryRow(`
+		SELECT bm.full_name
+		FROM booking_members bm
+		JOIN bookings b ON b.id = bm.booking_id
+		WHERE b.booking_code = ? AND bm.is_leader = 1`,
+		bookingCode,
+	).Scan(&leaderName); err != nil {
+		t.Fatalf("query booking leader: %v", err)
+	}
+	if leaderName != "Dina Kartika" {
+		t.Fatalf("expected leader Dina Kartika (leader_index=1), got %q", leaderName)
 	}
 
 	// Verify e-Simaksi page shows CONFIRMED, UNPAID, Rp 174.000, deadline 18:00 WIB, 3 members, and SVG QR.
