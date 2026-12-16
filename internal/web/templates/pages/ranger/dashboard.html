@@ -1,33 +1,33 @@
 {{define "content"}}
-<section aria-labelledby="ranger-heading" class="space-y-6">
-  <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[#D8DFD4] pb-5">
+<section aria-labelledby="ranger-heading" class="space-y-5 sm:space-y-6">
+  <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[#E7E7E7] pb-4 sm:pb-5">
     <div class="space-y-1.5">
-      <h1 id="ranger-heading" class="scroll-mt-8 heading-display font-bold tracking-[-0.025em] text-[#141A17]" style="text-wrap: balance;">
+      <h1 id="ranger-heading" class="scroll-mt-8 heading-display font-bold tracking-[-0.025em] text-[#1A1A1A]" style="text-wrap: balance;">
         Posko Lapangan Ranger
       </h1>
-      <p class="text-sm text-[#47544D]">
+      <p class="text-sm text-[#595959]">
         Verifikasi kedatangan rombongan, catat pergerakan pos, perbarui cuaca jalur, dan pantau keselamatan pendaki aktif.
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-2.5">
-      <span class="rounded-full bg-[#EFF6FF] px-3 py-1.5 font-mono tabular-nums text-xs font-semibold text-[#1D4ED8]" translate="no">
+      <span class="rounded-full bg-[#F0F6FF] px-3 py-1.5 font-mono tabular-nums text-xs font-semibold text-[#003B95]" translate="no">
         {{.ActiveClimbing}} tim aktif di gunung
       </span>
-      <a href="/ranger/sar" class="inline-flex min-h-[44px] items-center rounded-lg bg-[#1B4D3E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
+      <a href="/ranger/sar" class="inline-flex min-h-[44px] items-center rounded bg-[#006CE4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4] focus-visible:ring-offset-2">
         Buka SAR Board Live
       </a>
     </div>
   </div>
 
   {{if .WeatherSaved}}
-  <div role="status" aria-live="polite" class="rounded-xl border border-[#15803D]/30 bg-[#ECFDF3] px-4 py-3 text-sm font-medium text-[#15803D]">
+  <div role="status" aria-live="polite" class="rounded-lg border border-[#006B2B]/30 bg-[#EBF8F0] px-4 py-3 text-sm font-medium text-[#006B2B]">
     Kondisi cuaca jalur <span class="font-mono" translate="no">{{.WeatherSaved}}</span> berhasil diperbarui dan tampil di portal publik.
   </div>
   {{end}}
 
-  <form method="get" action="/simaksi/lookup" class="flex flex-wrap items-end gap-3 rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4">
+  <form method="get" action="/simaksi/lookup" class="flex flex-wrap items-end gap-3 rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4">
     <div class="min-w-[240px] flex-1 space-y-1">
-      <label for="ranger-lookup-code" class="block text-xs font-semibold text-[#141A17]">Cari e-Simaksi (untuk Check-In / Checkpoint Log / Check-Out)</label>
+      <label for="ranger-lookup-code" class="block text-xs font-semibold text-[#1A1A1A]">Cari e-Simaksi (untuk Check-In / Checkpoint Log / Check-Out)</label>
       <input
         id="ranger-lookup-code"
         name="code"
@@ -35,25 +35,25 @@
         autocomplete="off"
         spellcheck="false"
         placeholder="Masukkan kode booking (contoh: GNK-DEMO-ACTIVE01)…"
-        class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2 font-mono text-sm text-[#141A17] placeholder:font-sans placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+        class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3.5 py-2 font-mono text-sm text-[#1A1A1A] placeholder:font-sans placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
       >
     </div>
-    <button type="submit" class="min-h-[44px] rounded-lg bg-[#1B4D3E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+    <button type="submit" class="min-h-[44px] rounded bg-[#006CE4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
       Buka Panel Aksi
     </button>
   </form>
 
-  <div class="overflow-hidden rounded-xl border border-[#D8DFD4] bg-[#FFFFFF]">
-    <div class="flex items-center justify-between border-b border-[#D8DFD4] bg-[#ECEFE8] px-5 py-3">
-      <h2 class="text-sm font-semibold text-[#141A17]">Antrean Check-In Basecamp (CONFIRMED)</h2>
-      <span class="font-mono tabular-nums text-xs text-[#47544D]" translate="no">Hari ini: {{.TodayISO}}</span>
+  <div class="overflow-hidden rounded-lg border border-[#E7E7E7] bg-[#FFFFFF]">
+    <div class="flex items-center justify-between border-b border-[#E7E7E7] bg-[#F0F6FF] px-5 py-3">
+      <h2 class="text-sm font-bold text-[#003B95]">Antrean Check-In Basecamp (CONFIRMED)</h2>
+      <span class="font-mono tabular-nums text-xs font-medium text-[#003B95]" translate="no">Hari ini: {{.TodayISO}}</span>
     </div>
 
     {{if .PendingBookings}}
     <div class="overflow-x-auto">
       <table class="w-full border-collapse text-left text-sm">
         <thead>
-          <tr class="border-b border-[#D8DFD4] text-xs font-semibold text-[#47544D]">
+          <tr class="border-b border-[#E7E7E7] text-xs font-semibold text-[#595959]">
             <th scope="col" class="px-5 py-3">Kode Booking</th>
             <th scope="col" class="px-5 py-3">Trail</th>
             <th scope="col" class="px-5 py-3">Tanggal Naik</th>
@@ -61,38 +61,38 @@
             <th scope="col" class="px-5 py-3 text-right">Aksi Posko</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-[#D8DFD4]">
+        <tbody class="divide-y divide-[#E7E7E7]">
           {{range .PendingBookings}}
-          <tr class="hover:bg-[#F6F7F4]">
-            <td class="px-5 py-3.5 font-mono tabular-nums text-xs font-semibold text-[#1B4D3E]" translate="no">
-              <a href="/simaksi/{{.BookingCode}}" class="underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <tr class="hover:bg-[#F5F7FA]">
+            <td class="px-5 py-3.5 font-mono tabular-nums text-xs font-semibold text-[#006CE4]" translate="no">
+              <a href="/simaksi/{{.BookingCode}}" class="underline underline-offset-4 hover:text-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
                 {{.BookingCode}}
               </a>
             </td>
-            <td class="px-5 py-3.5 font-medium text-[#141A17]">
+            <td class="px-5 py-3.5 font-medium text-[#1A1A1A]">
               {{.TrailName}}
               {{if eq .TrailStatus "CLOSED"}}
-              <span class="ml-1.5 rounded-full bg-[#FEF2F2] px-2 py-0.5 text-[11px] font-semibold text-[#B91C1C]" translate="no">CLOSED</span>
+              <span class="ml-1.5 rounded-full bg-[#FFF0F0] px-2 py-0.5 text-[11px] font-semibold text-[#CC0000]" translate="no">CLOSED</span>
               {{end}}
             </td>
-            <td class="px-5 py-3.5 font-mono tabular-nums text-xs text-[#141A17]" translate="no">
+            <td class="px-5 py-3.5 font-mono tabular-nums text-xs text-[#1A1A1A]" translate="no">
               {{.ClimbDate}}
               {{if .DateMismatch}}
-              <span class="ml-1.5 rounded-full bg-[#FFFBEB] px-2 py-0.5 font-sans text-[11px] font-semibold text-[#B45309]">Beda Hari</span>
+              <span class="ml-1.5 rounded-full bg-[#FFF8E6] px-2 py-0.5 font-sans text-[11px] font-semibold text-[#9A5500]">Beda Hari</span>
               {{end}}
             </td>
-            <td class="px-5 py-3.5 font-mono tabular-nums text-xs text-[#141A17]" translate="no">
+            <td class="px-5 py-3.5 font-mono tabular-nums text-xs text-[#1A1A1A]" translate="no">
               {{.MemberCount}} org · Rp {{formatIDR .RetributionTotal}}
             </td>
             <td class="px-5 py-3.5 text-right">
               <div class="inline-flex items-center gap-2">
-                <a href="/simaksi/{{.BookingCode}}" class="inline-flex min-h-[44px] items-center rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+                <a href="/simaksi/{{.BookingCode}}" class="inline-flex min-h-[44px] items-center rounded border border-[#868686] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#1A1A1A] hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
                   Detail
                 </a>
                 {{if eq .TrailStatus "OPEN"}}
                 <form method="post" action="/ranger/bookings/{{.BookingCode}}/check-in">
                   <input type="hidden" name="return_to" value="/ranger">
-                  <button type="submit" class="min-h-[44px] rounded-lg bg-[#1B4D3E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+                  <button type="submit" class="min-h-[44px] rounded bg-[#006CE4] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
                     Check-In
                   </button>
                 </form>
@@ -105,26 +105,26 @@
       </table>
     </div>
     {{else}}
-    <div class="px-5 py-6 text-center text-sm text-[#47544D]">
+    <div class="px-5 py-6 text-center text-sm text-[#595959]">
       Tidak ada rombongan berstatus <code class="font-mono" translate="no">CONFIRMED</code> yang menunggu Check-In.
     </div>
     {{end}}
   </div>
 
-  <div class="overflow-hidden rounded-xl border border-[#D8DFD4] bg-[#FFFFFF]">
-    <div class="border-b border-[#D8DFD4] bg-[#ECEFE8] px-5 py-3">
-      <h2 class="text-sm font-semibold text-[#141A17]">Pembaruan Cuaca &amp; Kondisi Jalur</h2>
+  <div class="overflow-hidden rounded-lg border border-[#E7E7E7] bg-[#FFFFFF]">
+    <div class="border-b border-[#E7E7E7] bg-[#F0F6FF] px-5 py-3">
+      <h2 class="text-sm font-bold text-[#003B95]">Pembaruan Cuaca &amp; Kondisi Jalur</h2>
     </div>
-    <div class="divide-y divide-[#D8DFD4]">
+    <div class="divide-y divide-[#E7E7E7]">
       {{range .Trails}}
       <form method="post" action="/ranger/trails/{{.Slug}}/weather" class="grid grid-cols-1 items-end gap-3 p-4 sm:p-5 md:grid-cols-[200px_160px_1fr_auto]">
         <div>
-          <div class="text-sm font-bold text-[#141A17]">{{.Name}}</div>
-          <div class="font-mono text-xs text-[#47544D]" translate="no">{{.Status}} · {{.ElevationM}} mdpl</div>
+          <div class="text-sm font-bold text-[#1A1A1A]">{{.Name}}</div>
+          <div class="font-mono text-xs text-[#595959]" translate="no">{{.Status}} · {{.ElevationM}} mdpl</div>
         </div>
         <div class="space-y-1">
-          <label for="w-cond-{{.Slug}}" class="block text-xs font-semibold text-[#47544D]">Cuaca</label>
-          <select id="w-cond-{{.Slug}}" name="weather_condition" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <label for="w-cond-{{.Slug}}" class="block text-xs font-semibold text-[#595959]">Cuaca</label>
+          <select id="w-cond-{{.Slug}}" name="weather_condition" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
             <option value="CERAH" {{if eq .WeatherCondition "CERAH"}}selected{{end}}>CERAH</option>
             <option value="BERKABUT" {{if eq .WeatherCondition "BERKABUT"}}selected{{end}}>BERKABUT</option>
             <option value="HUJAN" {{if eq .WeatherCondition "HUJAN"}}selected{{end}}>HUJAN</option>
@@ -132,10 +132,10 @@
           </select>
         </div>
         <div class="space-y-1">
-          <label for="w-note-{{.Slug}}" class="block text-xs font-semibold text-[#47544D]">Catatan Lapangan</label>
-          <input id="w-note-{{.Slug}}" name="weather_note" type="text" autocomplete="off" maxlength="255" value="{{.WeatherNote}}" placeholder="Laporan kondisi jalur…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <label for="w-note-{{.Slug}}" class="block text-xs font-semibold text-[#595959]">Catatan Lapangan</label>
+          <input id="w-note-{{.Slug}}" name="weather_note" type="text" autocomplete="off" maxlength="255" value="{{.WeatherNote}}" placeholder="Laporan kondisi jalur…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
         </div>
-        <button type="submit" class="min-h-[44px] rounded-lg border border-[#1B4D3E] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#1B4D3E] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+        <button type="submit" class="min-h-[44px] rounded border border-[#006CE4] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#006CE4] hover:bg-[#F0F6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
           Simpan Cuaca
         </button>
       </form>

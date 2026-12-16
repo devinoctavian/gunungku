@@ -1,113 +1,113 @@
 {{define "content"}}
-<section aria-labelledby="admin-heading" class="space-y-6">
-  <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[#D8DFD4] pb-4 sm:pb-5">
+<section aria-labelledby="admin-heading" class="space-y-5 sm:space-y-6">
+  <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[#E7E7E7] pb-4 sm:pb-5">
     <div class="space-y-1.5">
-      <h1 id="admin-heading" class="scroll-mt-8 heading-display font-bold tracking-[-0.025em] text-[#141A17]" style="text-wrap: balance;">
+      <h1 id="admin-heading" class="scroll-mt-8 heading-display font-bold tracking-[-0.025em] text-[#1A1A1A]" style="text-wrap: balance;">
         Konsol Admin Balai Taman Nasional
       </h1>
-      <p class="text-sm text-[#47544D]">
-        Kelola master jalur pendakian, pos checkpoint, kuota harian, status darurat <code class="font-mono text-[#141A17]" translate="no">OPEN/CLOSED</code>, dan pembatalan administratif.
+      <p class="text-sm text-[#595959]">
+        Kelola master jalur pendakian, pos checkpoint, kuota harian, status darurat <code class="font-mono text-[#1A1A1A]" translate="no">OPEN/CLOSED</code>, dan pembatalan administratif.
       </p>
     </div>
   </div>
 
   {{if .SavedBanner}}
-  <div role="status" aria-live="polite" class="rounded-xl border border-[#15803D]/30 bg-[#ECFDF3] px-4 py-3 text-sm font-medium text-[#15803D]">
+  <div role="status" aria-live="polite" class="rounded-lg border border-[#006B2B]/30 bg-[#EBF8F0] px-4 py-3 text-sm font-medium text-[#006B2B]">
     {{.SavedBanner}}
   </div>
   {{end}}
 
   <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-    <form method="post" action="/admin/quotas" class="space-y-4 rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4 sm:p-5">
+    <form method="post" action="/admin/quotas" class="space-y-4 rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4 sm:p-5">
       <div class="space-y-0.5">
-        <h2 class="text-sm font-bold text-[#141A17]">Atur Kapasitas Daily Quota</h2>
-        <p class="text-xs text-[#47544D]">Menyesuaikan kapasitas maksimal tanpa menghapus kursi yang sudah terpesan.</p>
+        <h2 class="text-sm font-bold text-[#003B95]">Atur Kapasitas Daily Quota</h2>
+        <p class="text-xs text-[#595959]">Menyesuaikan kapasitas maksimal tanpa menghapus kursi yang sudah terpesan.</p>
       </div>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div class="space-y-1 sm:col-span-2">
-          <label for="q-trail" class="block text-xs font-semibold text-[#141A17]">Trail</label>
-          <select id="q-trail" name="trail_slug" required class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <label for="q-trail" class="block text-xs font-semibold text-[#1A1A1A]">Trail</label>
+          <select id="q-trail" name="trail_slug" required class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
             {{range .Trails}}
             <option value="{{.Slug}}">{{.Name}}</option>
             {{end}}
           </select>
         </div>
         <div class="space-y-1">
-          <label for="q-start" class="block text-xs font-semibold text-[#141A17]">Tanggal Mulai</label>
-          <input id="q-start" name="start_date" type="date" required value="{{.TodayISO}}" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <label for="q-start" class="block text-xs font-semibold text-[#1A1A1A]">Tanggal Mulai</label>
+          <input id="q-start" name="start_date" type="date" required value="{{.TodayISO}}" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
         </div>
         <div class="space-y-1">
-          <label for="q-end" class="block text-xs font-semibold text-[#141A17]">Tanggal Selesai</label>
-          <input id="q-end" name="end_date" type="date" required value="{{.TodayISO}}" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <label for="q-end" class="block text-xs font-semibold text-[#1A1A1A]">Tanggal Selesai</label>
+          <input id="q-end" name="end_date" type="date" required value="{{.TodayISO}}" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
         </div>
         <div class="space-y-1 sm:col-span-2">
-          <label for="q-max" class="block text-xs font-semibold text-[#141A17]">Kapasitas Maksimal Harian (orang)</label>
-          <input id="q-max" name="max_quota" type="number" inputmode="numeric" min="0" max="500" required value="50" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <label for="q-max" class="block text-xs font-semibold text-[#1A1A1A]">Kapasitas Maksimal Harian (orang)</label>
+          <input id="q-max" name="max_quota" type="number" inputmode="numeric" min="0" max="500" required value="50" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
         </div>
       </div>
-      <button type="submit" class="min-h-[44px] rounded-lg bg-[#1B4D3E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+      <button type="submit" class="min-h-[44px] rounded bg-[#006CE4] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
         Simpan Daily Quota
       </button>
     </form>
 
-    <form method="post" action="/admin/trails" class="space-y-4 rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4 sm:p-5">
+    <form method="post" action="/admin/trails" class="space-y-4 rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4 sm:p-5">
       <div class="space-y-0.5">
-        <h2 class="text-sm font-bold text-[#141A17]">Tambah Trail Baru</h2>
-        <p class="text-xs text-[#47544D]">Menambahkan jalur resmi baru beserta tarif retribusi harian per pendaki.</p>
+        <h2 class="text-sm font-bold text-[#003B95]">Tambah Trail Baru</h2>
+        <p class="text-xs text-[#595959]">Menambahkan jalur resmi baru beserta tarif retribusi harian per pendaki.</p>
       </div>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div class="space-y-1">
-          <label for="nt-slug" class="block text-xs font-semibold text-[#141A17]">Slug URL</label>
-          <input id="nt-slug" name="slug" type="text" autocomplete="off" spellcheck="false" required placeholder="pangrango…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <label for="nt-slug" class="block text-xs font-semibold text-[#1A1A1A]">Slug URL</label>
+          <input id="nt-slug" name="slug" type="text" autocomplete="off" spellcheck="false" required placeholder="pangrango…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
         </div>
         <div class="space-y-1">
-          <label for="nt-name" class="block text-xs font-semibold text-[#141A17]">Nama Trail</label>
-          <input id="nt-name" name="name" type="text" autocomplete="off" required placeholder="Jalur Pangrango…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <label for="nt-name" class="block text-xs font-semibold text-[#1A1A1A]">Nama Trail</label>
+          <input id="nt-name" name="name" type="text" autocomplete="off" required placeholder="Jalur Pangrango…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
         </div>
         <div class="space-y-1">
-          <label for="nt-elev" class="block text-xs font-semibold text-[#141A17]">Elevasi (mdpl)</label>
-          <input id="nt-elev" name="elevation_m" type="number" inputmode="numeric" min="100" required placeholder="3019…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <label for="nt-elev" class="block text-xs font-semibold text-[#1A1A1A]">Elevasi (mdpl)</label>
+          <input id="nt-elev" name="elevation_m" type="number" inputmode="numeric" min="100" required placeholder="3019…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
         </div>
         <div class="space-y-1">
-          <label for="nt-tariff" class="block text-xs font-semibold text-[#141A17]">Tarif Harian (Rp)</label>
-          <input id="nt-tariff" name="daily_tariff_idr" type="number" inputmode="numeric" min="1000" required placeholder="35000…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <label for="nt-tariff" class="block text-xs font-semibold text-[#1A1A1A]">Tarif Harian (Rp)</label>
+          <input id="nt-tariff" name="daily_tariff_idr" type="number" inputmode="numeric" min="1000" required placeholder="35000…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
         </div>
         <div class="space-y-1 sm:col-span-2">
-          <label for="nt-desc" class="block text-xs font-semibold text-[#141A17]">Deskripsi Jalur</label>
-          <input id="nt-desc" name="description" type="text" autocomplete="off" placeholder="Ringkasan karakteristik jalur…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <label for="nt-desc" class="block text-xs font-semibold text-[#1A1A1A]">Deskripsi Jalur</label>
+          <input id="nt-desc" name="description" type="text" autocomplete="off" placeholder="Ringkasan karakteristik jalur…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
         </div>
       </div>
-      <button type="submit" class="min-h-[44px] rounded-lg border border-[#1B4D3E] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#1B4D3E] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+      <button type="submit" class="min-h-[44px] rounded border border-[#006CE4] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#006CE4] hover:bg-[#F0F6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
         Tambah Trail
       </button>
     </form>
   </div>
 
   <div class="space-y-4">
-    <h2 class="text-base font-bold text-[#141A17]">Master Trail, Checkpoint &amp; Penutupan Darurat</h2>
+    <h2 class="text-base font-bold text-[#1A1A1A]">Master Trail, Checkpoint &amp; Penutupan Darurat</h2>
     {{range .Trails}}
-    <article class="overflow-hidden rounded-xl border border-[#D8DFD4] bg-[#FFFFFF]">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#D8DFD4] bg-[#ECEFE8] px-5 py-3.5">
+    <article class="overflow-hidden rounded-lg border border-[#E7E7E7] bg-[#FFFFFF]">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E7E7] bg-[#F0F6FF] px-4 py-3.5 sm:px-5">
         <div class="flex flex-wrap items-center gap-2.5">
-          <h3 class="text-sm font-bold text-[#141A17]">{{.Name}}</h3>
-          <span class="font-mono text-xs text-[#47544D]" translate="no">{{.Slug}}</span>
-          <span class="font-mono tabular-nums text-xs text-[#141A17]" translate="no">Rp {{formatIDR .DailyTariffIDR}}/hari</span>
+          <h3 class="text-sm font-bold text-[#003B95]">{{.Name}}</h3>
+          <span class="font-mono text-xs text-[#595959]" translate="no">{{.Slug}}</span>
+          <span class="font-mono tabular-nums text-xs font-semibold text-[#1A1A1A]" translate="no">Rp {{formatIDR .DailyTariffIDR}}/hari</span>
           {{if eq .Status "OPEN"}}
-          <span class="rounded-full bg-[#ECFDF3] px-2.5 py-0.5 text-xs font-semibold text-[#15803D]" translate="no">OPEN</span>
+          <span class="rounded-full bg-[#EBF8F0] px-2.5 py-0.5 text-xs font-semibold text-[#006B2B]" translate="no">OPEN</span>
           {{else}}
-          <span class="rounded-full bg-[#FEF2F2] px-2.5 py-0.5 text-xs font-semibold text-[#B91C1C]" translate="no">CLOSED</span>
+          <span class="rounded-full bg-[#FFF0F0] px-2.5 py-0.5 text-xs font-semibold text-[#CC0000]" translate="no">CLOSED</span>
           {{end}}
         </div>
 
         <form method="post" action="/admin/trails/{{.Slug}}/status" {{if eq .Status "OPEN"}}onsubmit="return window.confirm('Tutup jalur darurat? Booking dan Check-In baru akan langsung diblokir.')"{{end}}>
           {{if eq .Status "OPEN"}}
           <input type="hidden" name="status" value="CLOSED">
-          <button type="submit" class="min-h-[44px] rounded-lg border border-[#B91C1C]/40 bg-[#FEF2F2] px-3.5 py-2 text-xs font-semibold text-[#B91C1C] hover:bg-[#FEE2E2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]">
+          <button type="submit" class="min-h-[44px] rounded border border-[#CC0000]/40 bg-[#FFF0F0] px-3.5 py-2 text-xs font-semibold text-[#CC0000] hover:bg-[#FFF0F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]">
             Tutup Darurat (CLOSED)
           </button>
           {{else}}
           <input type="hidden" name="status" value="OPEN">
-          <button type="submit" class="min-h-[44px] rounded-lg bg-[#15803D] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D]">
+          <button type="submit" class="min-h-[44px] rounded bg-[#008234] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#006B2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006B2B]">
             Buka Kembali (OPEN)
           </button>
           {{end}}
@@ -116,54 +116,54 @@
 
       <div class="grid grid-cols-1 gap-5 p-4 sm:p-5 lg:grid-cols-2">
         <form method="post" action="/admin/trails/{{.Slug}}" class="space-y-3">
-          <h4 class="text-xs font-bold text-[#141A17]">Edit Master Trail</h4>
+          <h4 class="text-xs font-bold text-[#1A1A1A]">Edit Master Trail</h4>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div class="space-y-1 sm:col-span-3">
-              <label for="ut-name-{{.Slug}}" class="block text-xs font-semibold text-[#47544D]">Nama</label>
-              <input id="ut-name-{{.Slug}}" name="name" type="text" autocomplete="off" required value="{{.Name}}" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              <label for="ut-name-{{.Slug}}" class="block text-xs font-semibold text-[#595959]">Nama</label>
+              <input id="ut-name-{{.Slug}}" name="name" type="text" autocomplete="off" required value="{{.Name}}" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
             </div>
             <div class="space-y-1">
-              <label for="ut-elev-{{.Slug}}" class="block text-xs font-semibold text-[#47544D]">Elevasi (mdpl)</label>
-              <input id="ut-elev-{{.Slug}}" name="elevation_m" type="number" inputmode="numeric" autocomplete="off" required value="{{.ElevationM}}" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              <label for="ut-elev-{{.Slug}}" class="block text-xs font-semibold text-[#595959]">Elevasi (mdpl)</label>
+              <input id="ut-elev-{{.Slug}}" name="elevation_m" type="number" inputmode="numeric" autocomplete="off" required value="{{.ElevationM}}" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
             </div>
             <div class="space-y-1 sm:col-span-2">
-              <label for="ut-tariff-{{.Slug}}" class="block text-xs font-semibold text-[#47544D]">Tarif Harian (Rp)</label>
-              <input id="ut-tariff-{{.Slug}}" name="daily_tariff_idr" type="number" inputmode="numeric" autocomplete="off" required value="{{.DailyTariffIDR}}" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              <label for="ut-tariff-{{.Slug}}" class="block text-xs font-semibold text-[#595959]">Tarif Harian (Rp)</label>
+              <input id="ut-tariff-{{.Slug}}" name="daily_tariff_idr" type="number" inputmode="numeric" autocomplete="off" required value="{{.DailyTariffIDR}}" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
             </div>
             <div class="space-y-1 sm:col-span-3">
-              <label for="ut-desc-{{.Slug}}" class="block text-xs font-semibold text-[#47544D]">Deskripsi</label>
-              <input id="ut-desc-{{.Slug}}" name="description" type="text" autocomplete="off" value="{{.Description}}" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              <label for="ut-desc-{{.Slug}}" class="block text-xs font-semibold text-[#595959]">Deskripsi</label>
+              <input id="ut-desc-{{.Slug}}" name="description" type="text" autocomplete="off" value="{{.Description}}" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
             </div>
           </div>
-          <button type="submit" class="min-h-[44px] rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <button type="submit" class="min-h-[44px] rounded border border-[#868686] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#1A1A1A] hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
             Simpan Perubahan Trail
           </button>
         </form>
 
         {{$trailSlug := .Slug}}
-        <div class="space-y-3 border-t border-[#D8DFD4] pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
-          <h4 class="text-xs font-bold text-[#141A17]">Daftar Checkpoint ({{len .Checkpoints}})</h4>
+        <div class="space-y-3 border-t border-[#E7E7E7] pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+          <h4 class="text-xs font-bold text-[#1A1A1A]">Daftar Checkpoint ({{len .Checkpoints}})</h4>
           {{if .Checkpoints}}
           <div class="space-y-2 text-xs">
             {{range .Checkpoints}}
-            <form method="post" action="/admin/trails/{{$trailSlug}}/checkpoints/{{.ID}}" class="grid grid-cols-1 items-end gap-2 rounded-lg bg-[#F6F7F4] p-2.5 sm:grid-cols-[1fr_64px_82px_auto_auto]">
+            <form method="post" action="/admin/trails/{{$trailSlug}}/checkpoints/{{.ID}}" class="grid grid-cols-1 items-end gap-2 rounded bg-[#F5F7FA] p-2.5 sm:grid-cols-[1fr_64px_82px_auto_auto]">
               <div class="space-y-0.5">
-                <label for="ecp-name-{{.ID}}" class="block text-[11px] font-medium text-[#47544D]">Nama Pos</label>
-                <input id="ecp-name-{{.ID}}" name="name" type="text" autocomplete="off" required value="{{.Name}}" class="min-h-[44px] w-full rounded border border-[#829088] bg-[#FFFFFF] px-2 py-1 text-xs text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+                <label for="ecp-name-{{.ID}}" class="block text-[11px] font-medium text-[#595959]">Nama Pos</label>
+                <input id="ecp-name-{{.ID}}" name="name" type="text" autocomplete="off" required value="{{.Name}}" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-2 py-1 text-xs text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
               </div>
               <div class="space-y-0.5">
-                <label for="ecp-seq-{{.ID}}" class="block text-[11px] font-medium text-[#47544D]">Urut</label>
-                <input id="ecp-seq-{{.ID}}" name="sequence_order" type="number" inputmode="numeric" autocomplete="off" min="1" required value="{{.SequenceOrder}}" class="min-h-[44px] w-full rounded border border-[#829088] bg-[#FFFFFF] px-2 py-1 font-mono text-xs text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+                <label for="ecp-seq-{{.ID}}" class="block text-[11px] font-medium text-[#595959]">Urut</label>
+                <input id="ecp-seq-{{.ID}}" name="sequence_order" type="number" inputmode="numeric" autocomplete="off" min="1" required value="{{.SequenceOrder}}" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-2 py-1 font-mono text-xs text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
               </div>
               <div class="space-y-0.5">
-                <label for="ecp-elev-{{.ID}}" class="block text-[11px] font-medium text-[#47544D]">mdpl</label>
-                <input id="ecp-elev-{{.ID}}" name="elevation_m" type="number" inputmode="numeric" autocomplete="off" min="100" required value="{{.ElevationM}}" class="min-h-[44px] w-full rounded border border-[#829088] bg-[#FFFFFF] px-2 py-1 font-mono text-xs text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+                <label for="ecp-elev-{{.ID}}" class="block text-[11px] font-medium text-[#595959]">mdpl</label>
+                <input id="ecp-elev-{{.ID}}" name="elevation_m" type="number" inputmode="numeric" autocomplete="off" min="100" required value="{{.ElevationM}}" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-2 py-1 font-mono text-xs text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
               </div>
-              <label for="ecp-bc-{{.ID}}" class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 py-1 text-[11px] font-medium text-[#141A17]">
-                <input id="ecp-bc-{{.ID}}" name="is_basecamp" type="checkbox" value="1" {{if .IsBasecamp}}checked{{end}} class="h-4 w-4 rounded border-[#829088] text-[#1B4D3E]">
+              <label for="ecp-bc-{{.ID}}" class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 py-1 text-[11px] font-medium text-[#1A1A1A]">
+                <input id="ecp-bc-{{.ID}}" name="is_basecamp" type="checkbox" value="1" {{if .IsBasecamp}}checked{{end}} class="h-4 w-4 rounded border-[#868686] text-[#006CE4]">
                 <span>Basecamp</span>
               </label>
-              <button type="submit" class="min-h-[44px] rounded border border-[#829088] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-semibold text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              <button type="submit" class="min-h-[44px] rounded border border-[#868686] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-semibold text-[#1A1A1A] hover:bg-[#F0F6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
                 Ubah
               </button>
             </form>
@@ -171,24 +171,24 @@
           </div>
           {{end}}
 
-          <form method="post" action="/admin/trails/{{.Slug}}/checkpoints" class="grid grid-cols-1 items-end gap-2 border-t border-[#D8DFD4] pt-3 sm:grid-cols-[1fr_68px_84px_auto_auto]">
+          <form method="post" action="/admin/trails/{{.Slug}}/checkpoints" class="grid grid-cols-1 items-end gap-2 border-t border-[#E7E7E7] pt-3 sm:grid-cols-[1fr_68px_84px_auto_auto]">
             <div class="space-y-0.5">
-              <label for="cp-name-{{.Slug}}" class="block text-[11px] font-semibold text-[#47544D]">Pos Baru</label>
-              <input id="cp-name-{{.Slug}}" name="name" type="text" autocomplete="off" required placeholder="Nama pos baru…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              <label for="cp-name-{{.Slug}}" class="block text-[11px] font-semibold text-[#595959]">Pos Baru</label>
+              <input id="cp-name-{{.Slug}}" name="name" type="text" autocomplete="off" required placeholder="Nama pos baru…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
             </div>
             <div class="space-y-0.5">
-              <label for="cp-seq-{{.Slug}}" class="block text-[11px] font-semibold text-[#47544D]">Urut</label>
-              <input id="cp-seq-{{.Slug}}" name="sequence_order" type="number" inputmode="numeric" autocomplete="off" min="1" required placeholder="1…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-2.5 py-1.5 font-mono text-xs text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              <label for="cp-seq-{{.Slug}}" class="block text-[11px] font-semibold text-[#595959]">Urut</label>
+              <input id="cp-seq-{{.Slug}}" name="sequence_order" type="number" inputmode="numeric" autocomplete="off" min="1" required placeholder="1…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-2.5 py-1.5 font-mono text-xs text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
             </div>
             <div class="space-y-0.5">
-              <label for="cp-elev-{{.Slug}}" class="block text-[11px] font-semibold text-[#47544D]">mdpl</label>
-              <input id="cp-elev-{{.Slug}}" name="elevation_m" type="number" inputmode="numeric" autocomplete="off" min="100" required placeholder="1500…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-2.5 py-1.5 font-mono text-xs text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              <label for="cp-elev-{{.Slug}}" class="block text-[11px] font-semibold text-[#595959]">mdpl</label>
+              <input id="cp-elev-{{.Slug}}" name="elevation_m" type="number" inputmode="numeric" autocomplete="off" min="100" required placeholder="1500…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-2.5 py-1.5 font-mono text-xs text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
             </div>
-            <label for="cp-bc-{{.Slug}}" class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 py-1.5 text-xs font-medium text-[#141A17]">
-              <input id="cp-bc-{{.Slug}}" name="is_basecamp" type="checkbox" value="1" class="h-4 w-4 rounded border-[#829088] text-[#1B4D3E]">
+            <label for="cp-bc-{{.Slug}}" class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 py-1.5 text-xs font-medium text-[#1A1A1A]">
+              <input id="cp-bc-{{.Slug}}" name="is_basecamp" type="checkbox" value="1" class="h-4 w-4 rounded border-[#868686] text-[#006CE4]">
               <span>Basecamp</span>
             </label>
-            <button type="submit" class="min-h-[44px] rounded-lg border border-[#1B4D3E] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#1B4D3E] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            <button type="submit" class="min-h-[44px] rounded border border-[#006CE4] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#006CE4] hover:bg-[#F0F6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
               + Pos
             </button>
           </form>
@@ -198,16 +198,16 @@
     {{end}}
   </div>
 
-  <div class="overflow-hidden rounded-xl border border-[#D8DFD4] bg-[#FFFFFF]">
-    <div class="flex items-center justify-between border-b border-[#D8DFD4] bg-[#ECEFE8] px-5 py-3">
-      <h2 class="text-sm font-semibold text-[#141A17]">Booking CONFIRMED (Pembatalan Administratif)</h2>
-      <span class="font-mono tabular-nums text-xs text-[#47544D]">{{len .ConfirmedBookings}} booking</span>
+  <div class="overflow-hidden rounded-lg border border-[#E7E7E7] bg-[#FFFFFF]">
+    <div class="flex items-center justify-between border-b border-[#E7E7E7] bg-[#F0F6FF] px-5 py-3">
+      <h2 class="text-sm font-bold text-[#003B95]">Booking CONFIRMED (Pembatalan Administratif)</h2>
+      <span class="font-mono tabular-nums text-xs font-medium text-[#003B95]">{{len .ConfirmedBookings}} booking</span>
     </div>
     {{if .ConfirmedBookings}}
     <div class="overflow-x-auto">
       <table class="w-full border-collapse text-left text-sm">
         <thead>
-          <tr class="border-b border-[#D8DFD4] text-xs font-semibold text-[#47544D]">
+          <tr class="border-b border-[#E7E7E7] text-xs font-semibold text-[#595959]">
             <th scope="col" class="px-5 py-3">Kode Booking</th>
             <th scope="col" class="px-5 py-3">Trail &amp; Tanggal Naik</th>
             <th scope="col" class="px-5 py-3">Anggota</th>
@@ -215,22 +215,22 @@
             <th scope="col" class="px-5 py-3 text-right">Aksi Admin</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-[#D8DFD4]">
+        <tbody class="divide-y divide-[#E7E7E7]">
           {{range .ConfirmedBookings}}
-          <tr class="hover:bg-[#F6F7F4]">
-            <td class="px-5 py-3 font-mono tabular-nums text-xs font-semibold text-[#1B4D3E]" translate="no">
-              <a href="/simaksi/{{.BookingCode}}" class="underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">{{.BookingCode}}</a>
+          <tr class="hover:bg-[#F5F7FA]">
+            <td class="px-5 py-3 font-mono tabular-nums text-xs font-semibold text-[#006CE4]" translate="no">
+              <a href="/simaksi/{{.BookingCode}}" class="underline underline-offset-4 hover:text-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">{{.BookingCode}}</a>
             </td>
             <td class="px-5 py-3 text-xs">
-              <span class="font-semibold text-[#141A17]">{{.TrailName}}</span>
-              <span class="ml-1.5 font-mono tabular-nums text-[#47544D]" translate="no">{{.ClimbDate}}</span>
+              <span class="font-semibold text-[#1A1A1A]">{{.TrailName}}</span>
+              <span class="ml-1.5 font-mono tabular-nums text-[#595959]" translate="no">{{.ClimbDate}}</span>
             </td>
-            <td class="px-5 py-3 font-mono tabular-nums text-xs text-[#141A17]">{{.MemberCount}} org</td>
-            <td class="px-5 py-3 font-mono tabular-nums text-xs text-[#141A17]" translate="no">Rp {{formatIDR .RetributionTotal}} ({{.RetributionState}})</td>
+            <td class="px-5 py-3 font-mono tabular-nums text-xs text-[#1A1A1A]">{{.MemberCount}} org</td>
+            <td class="px-5 py-3 font-mono tabular-nums text-xs font-semibold text-[#1A1A1A]" translate="no">Rp {{formatIDR .RetributionTotal}} ({{.RetributionState}})</td>
             <td class="px-5 py-3 text-right">
               <form method="post" action="/bookings/{{.BookingCode}}/cancel" onsubmit="return window.confirm('Batalkan booking ini dan kembalikan kuota harian?')">
                 <input type="hidden" name="return_to" value="/admin">
-                <button type="submit" class="min-h-[44px] rounded-lg border border-[#B91C1C]/40 bg-[#FEF2F2] px-3.5 py-2 text-xs font-semibold text-[#B91C1C] hover:bg-[#FEE2E2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]">
+                <button type="submit" class="min-h-[44px] rounded border border-[#CC0000]/40 bg-[#FFF0F0] px-3.5 py-2 text-xs font-semibold text-[#CC0000] hover:bg-[#FFF0F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]">
                   Batalkan &amp; Kembalikan Kuota
                 </button>
               </form>
@@ -241,7 +241,7 @@
       </table>
     </div>
     {{else}}
-    <div class="px-5 py-6 text-center text-sm text-[#47544D]">Tidak ada booking berstatus <code class="font-mono" translate="no">CONFIRMED</code> saat ini.</div>
+    <div class="px-5 py-6 text-center text-sm text-[#595959]">Tidak ada booking berstatus <code class="font-mono" translate="no">CONFIRMED</code> saat ini.</div>
     {{end}}
   </div>
 </section>

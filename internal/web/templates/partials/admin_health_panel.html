@@ -9,62 +9,62 @@
   class="space-y-4"
 >
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    <div class="rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4">
-      <div class="text-xs font-medium text-[#47544D]">Node EC2 Aktif</div>
-      <div class="mt-1 font-mono tabular-nums text-lg font-bold text-[#141A17]" translate="no">{{.NodeName}}</div>
+    <div class="rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4">
+      <div class="text-xs font-medium text-[#595959]">Node EC2 Aktif</div>
+      <div class="mt-1 font-mono tabular-nums text-lg font-bold text-[#003B95]" translate="no">{{.NodeName}}</div>
     </div>
-    <div class="rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4">
-      <div class="text-xs font-medium text-[#47544D]">Status &amp; Latensi DB</div>
-      <div class="mt-1 font-mono tabular-nums text-lg font-bold {{if .DBHealthy}}text-[#15803D]{{else}}text-[#B91C1C]{{end}}" translate="no">
+    <div class="rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4">
+      <div class="text-xs font-medium text-[#595959]">Status &amp; Latensi DB</div>
+      <div class="mt-1 font-mono tabular-nums text-lg font-bold {{if .DBHealthy}}text-[#006B2B]{{else}}text-[#CC0000]{{end}}" translate="no">
         {{if .DBHealthy}}OK · {{printf "%.2f" .DBLatencyMS}} ms{{else}}DEGRADED{{end}}
       </div>
     </div>
-    <div class="rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4">
-      <div class="text-xs font-medium text-[#47544D]">Versi MariaDB / MySQL</div>
-      <div class="mt-1 truncate font-mono text-sm font-semibold text-[#141A17]" translate="no">{{.DBVersion}}</div>
+    <div class="rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4">
+      <div class="text-xs font-medium text-[#595959]">Versi MariaDB / MySQL</div>
+      <div class="mt-1 truncate font-mono text-sm font-semibold text-[#1A1A1A]" translate="no">{{.DBVersion}}</div>
     </div>
-    <div class="rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4">
-      <div class="text-xs font-medium text-[#47544D]">Pembaruan Terakhir</div>
-      <div class="mt-1 font-mono tabular-nums text-xs font-semibold text-[#141A17]" translate="no">{{.CheckedAtWIB}}</div>
+    <div class="rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4">
+      <div class="text-xs font-medium text-[#595959]">Pembaruan Terakhir</div>
+      <div class="mt-1 font-mono tabular-nums text-xs font-semibold text-[#1A1A1A]" translate="no">{{.CheckedAtWIB}}</div>
     </div>
   </div>
 
-  <div class="overflow-hidden rounded-xl border border-[#D8DFD4] bg-[#FFFFFF]">
-    <div class="border-b border-[#D8DFD4] bg-[#ECEFE8] px-5 py-3">
-      <h2 class="text-sm font-semibold text-[#141A17]">Statistik Pool Koneksi Database (<code class="font-mono" translate="no">sql.DBStats</code>)</h2>
+  <div class="overflow-hidden rounded-lg border border-[#E7E7E7] bg-[#FFFFFF]">
+    <div class="border-b border-[#E7E7E7] bg-[#F0F6FF] px-5 py-3">
+      <h2 class="text-sm font-bold text-[#003B95]">Statistik Pool Koneksi Database (<code class="font-mono" translate="no">sql.DBStats</code>)</h2>
     </div>
     <dl class="grid grid-cols-2 gap-4 p-5 text-sm sm:grid-cols-4">
       <div>
-        <dt class="font-mono text-xs text-[#47544D]" translate="no">MaxOpenConnections</dt>
-        <dd class="mt-1 font-mono tabular-nums text-base font-bold text-[#141A17]" translate="no">{{.MaxOpenConns}}</dd>
+        <dt class="font-mono text-xs text-[#595959]" translate="no">MaxOpenConnections</dt>
+        <dd class="mt-1 font-mono tabular-nums text-base font-bold text-[#1A1A1A]" translate="no">{{.MaxOpenConns}}</dd>
       </div>
       <div>
-        <dt class="font-mono text-xs text-[#47544D]" translate="no">OpenConnections</dt>
-        <dd class="mt-1 font-mono tabular-nums text-base font-bold text-[#141A17]" translate="no">{{.OpenConns}}</dd>
+        <dt class="font-mono text-xs text-[#595959]" translate="no">OpenConnections</dt>
+        <dd class="mt-1 font-mono tabular-nums text-base font-bold text-[#1A1A1A]" translate="no">{{.OpenConns}}</dd>
       </div>
       <div>
-        <dt class="font-mono text-xs text-[#47544D]" translate="no">InUse</dt>
-        <dd class="mt-1 font-mono tabular-nums text-base font-bold text-[#1D4ED8]" translate="no">{{.InUse}}</dd>
+        <dt class="font-mono text-xs text-[#595959]" translate="no">InUse</dt>
+        <dd class="mt-1 font-mono tabular-nums text-base font-bold text-[#003B95]" translate="no">{{.InUse}}</dd>
       </div>
       <div>
-        <dt class="font-mono text-xs text-[#47544D]" translate="no">Idle</dt>
-        <dd class="mt-1 font-mono tabular-nums text-base font-bold text-[#15803D]" translate="no">{{.Idle}}</dd>
+        <dt class="font-mono text-xs text-[#595959]" translate="no">Idle</dt>
+        <dd class="mt-1 font-mono tabular-nums text-base font-bold text-[#006B2B]" translate="no">{{.Idle}}</dd>
       </div>
       <div>
-        <dt class="font-mono text-xs text-[#47544D]" translate="no">WaitCount</dt>
-        <dd class="mt-1 font-mono tabular-nums text-sm font-semibold text-[#141A17]" translate="no">{{.WaitCount}}</dd>
+        <dt class="font-mono text-xs text-[#595959]" translate="no">WaitCount</dt>
+        <dd class="mt-1 font-mono tabular-nums text-sm font-semibold text-[#1A1A1A]" translate="no">{{.WaitCount}}</dd>
       </div>
       <div>
-        <dt class="font-mono text-xs text-[#47544D]" translate="no">WaitDuration (ms)</dt>
-        <dd class="mt-1 font-mono tabular-nums text-sm font-semibold text-[#141A17]" translate="no">{{.WaitDurationMS}} ms</dd>
+        <dt class="font-mono text-xs text-[#595959]" translate="no">WaitDuration (ms)</dt>
+        <dd class="mt-1 font-mono tabular-nums text-sm font-semibold text-[#1A1A1A]" translate="no">{{.WaitDurationMS}} ms</dd>
       </div>
       <div>
-        <dt class="font-mono text-xs text-[#47544D]" translate="no">MaxIdleClosed</dt>
-        <dd class="mt-1 font-mono tabular-nums text-sm font-semibold text-[#141A17]" translate="no">{{.MaxIdleClosed}}</dd>
+        <dt class="font-mono text-xs text-[#595959]" translate="no">MaxIdleClosed</dt>
+        <dd class="mt-1 font-mono tabular-nums text-sm font-semibold text-[#1A1A1A]" translate="no">{{.MaxIdleClosed}}</dd>
       </div>
       <div>
-        <dt class="font-mono text-xs text-[#47544D]" translate="no">MaxLifetimeClosed</dt>
-        <dd class="mt-1 font-mono tabular-nums text-sm font-semibold text-[#141A17]" translate="no">{{.MaxLifeClosed}}</dd>
+        <dt class="font-mono text-xs text-[#595959]" translate="no">MaxLifetimeClosed</dt>
+        <dd class="mt-1 font-mono tabular-nums text-sm font-semibold text-[#1A1A1A]" translate="no">{{.MaxLifeClosed}}</dd>
       </div>
     </dl>
   </div>
