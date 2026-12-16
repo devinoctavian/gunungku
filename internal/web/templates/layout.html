@@ -1,0 +1,110 @@
+{{define "layout"}}<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F6F7F4">
+  <title>{{if .Title}}{{.Title}} — {{end}}GunungKu · Smart Simaksi &amp; SAR Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            ground: '#F6F7F4',
+            surface: '#FFFFFF',
+            subtle: '#ECEFE8',
+            hairline: '#D8DFD4',
+            ink: '#141A17',
+            'ink-muted': '#47544D',
+            pine: '#1B4D3E',
+            'pine-hover': '#143B2F',
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+  <style>
+    html {
+      background-color: #F6F7F4;
+      color: #141A17;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    }
+    a, button, summary, [role="button"] { touch-action: manipulation; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    @media print {
+      header, footer, .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F6F7F4] text-[#141A17] antialiased selection:bg-[#1B4D3E] selection:text-white">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#1B4D3E] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
+    Langsung ke konten utama
+  </a>
+
+  <header class="border-b border-[#D8DFD4] bg-[#FFFFFF]">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <a href="/" class="inline-flex items-center gap-2.5 rounded-lg text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#1B4D3E] text-white" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 19L9.5 7l4.5 7 3-4 4 9H3z"/>
+            </svg>
+          </span>
+          <span class="flex min-w-0 flex-col">
+            <span class="truncate text-base font-bold tracking-[-0.02em] leading-tight" translate="no">GunungKu</span>
+            <span class="truncate text-xs text-[#47544D] leading-tight">Balai Taman Nasional · Smart Simaksi &amp; SAR</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <nav aria-label="Navigasi utama" class="flex items-center gap-1.5">
+          <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            Status Jalur
+          </a>
+          <a href="/health" class="rounded-lg px-3 py-2 text-sm font-medium text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            Health JSON
+          </a>
+        </nav>
+
+        <div class="inline-flex items-center gap-2 rounded-full border border-[#D8DFD4] bg-[#ECEFE8] px-3 py-1.5 text-xs font-medium text-[#141A17]" title="Identitas node EC2 aktif dan latensi database MariaDB" translate="no">
+          <span class="h-2 w-2 rounded-full {{if .DBHealthy}}bg-[#15803D]{{else}}bg-[#B91C1C]{{end}}" aria-hidden="true"></span>
+          <span class="font-mono tabular-nums">{{.NodeName}}</span>
+          <span class="text-[#47544D]" aria-hidden="true">·</span>
+          <span class="font-mono tabular-nums text-[#47544D]">
+            {{if .DBHealthy}}DB {{printf "%.2f" .DBLatencyMS}} ms{{else}}DB Offline{{end}}
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+    {{block "content" .}}{{end}}
+  </main>
+
+  <footer class="border-t border-[#D8DFD4] bg-[#FFFFFF]">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-[#47544D] sm:px-6">
+      <p>GunungKu — Sistem Manajemen Pendakian, Kuota Harian &amp; Keselamatan SAR (Zona Waktu WIB / Asia/Jakarta).</p>
+      <p class="font-mono tabular-nums">Node: {{.NodeName}}</p>
+    </div>
+  </footer>
+</body>
+</html>{{end}}
