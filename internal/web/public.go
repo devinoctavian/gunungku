@@ -78,6 +78,7 @@ type simaksiViewData struct {
 	EmergencyName    string
 	EmergencyPhone   string
 	CanViewFullPII   bool
+	CanCancel        bool
 	QRSVG            template.HTML
 	Members          []simaksiMemberView
 	LatestCheckpoint *simaksiCheckpointView
@@ -190,6 +191,7 @@ func (a *App) handleSimaksiDetail(w http.ResponseWriter, r *http.Request) {
 
 	claims := claimsFromContext(r.Context())
 	canViewFullPII := claims != nil && (claims.Role == "ADMIN" || claims.Role == "RANGER" || claims.UserID == ownerUserID)
+	canCancel := status == "CONFIRMED" && claims != nil && (claims.Role == "ADMIN" || claims.UserID == ownerUserID)
 
 	memberRows, err := a.db.QueryContext(r.Context(), `
 		SELECT full_name, identity_number, phone, is_leader
@@ -283,6 +285,7 @@ func (a *App) handleSimaksiDetail(w http.ResponseWriter, r *http.Request) {
 		EmergencyName:    emergencyName,
 		EmergencyPhone:   emergencyPhone,
 		CanViewFullPII:   canViewFullPII,
+		CanCancel:        canCancel,
 		QRSVG:            qrSVG,
 		Members:          members,
 		LatestCheckpoint: latestCP,

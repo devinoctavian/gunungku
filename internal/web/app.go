@@ -102,12 +102,14 @@ func New(cfg Config) (*App, error) {
 	}
 
 	pageFiles := map[string][]string{
-		"home.html":       {"templates/layout.html", "templates/quota_board.html", "templates/home.html"},
-		"simaksi.html":    {"templates/layout.html", "templates/simaksi.html"},
-		"login.html":      {"templates/layout.html", "templates/login.html"},
-		"register.html":   {"templates/layout.html", "templates/register.html"},
-		"role_shell.html": {"templates/layout.html", "templates/role_shell.html"},
-		"error.html":      {"templates/layout.html", "templates/error.html"},
+		"home.html":            {"templates/layout.html", "templates/quota_board.html", "templates/home.html"},
+		"simaksi.html":         {"templates/layout.html", "templates/simaksi.html"},
+		"booking_new.html":     {"templates/layout.html", "templates/booking_new.html"},
+		"hiker_dashboard.html": {"templates/layout.html", "templates/hiker_dashboard.html"},
+		"login.html":           {"templates/layout.html", "templates/login.html"},
+		"register.html":        {"templates/layout.html", "templates/register.html"},
+		"role_shell.html":      {"templates/layout.html", "templates/role_shell.html"},
+		"error.html":           {"templates/layout.html", "templates/error.html"},
 		"quota_board.html": {
 			"templates/quota_board.html",
 		},
@@ -169,6 +171,9 @@ func (a *App) Handler() http.Handler {
 	r.Group(func(r chi.Router) {
 		r.Use(a.requireRole("HIKER", "RANGER", "ADMIN"))
 		r.Get("/hiker", a.handleHikerDashboard)
+		r.Get("/bookings/new", a.handleBookingNewForm)
+		r.Post("/bookings", a.handleBookingCreate)
+		r.Post("/bookings/{code}/cancel", a.handleBookingCancel)
 	})
 	r.Group(func(r chi.Router) {
 		r.Use(a.requireRole("RANGER", "ADMIN"))
