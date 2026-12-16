@@ -3,77 +3,85 @@
   <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[#D8DFD4] pb-5">
     <div class="max-w-2xl space-y-2">
       <h1 id="page-heading" class="scroll-mt-8 text-2xl font-bold tracking-[-0.025em] text-[#141A17] sm:text-3xl" style="text-wrap: balance;">
-        Papan Operasional Jalur Pendakian
+        Papan Status Jalur &amp; Kuota Harian Pendakian
       </h1>
       <p class="text-sm leading-relaxed text-[#47544D]">
-        Pantauan status operasional jalur, kondisi cuaca lapangan, dan elevasi resmi Balai Taman Nasional secara langsung dari basis data terpusat.
+        Pantau status buka/tutup jalur, cuaca lapangan terkini, dan sisa kuota harian untuk 14 hari ke depan sebelum mendaftarkan rombongan.
       </p>
     </div>
     <div class="text-right text-xs text-[#47544D]">
       <span class="block">Waktu server (WIB)</span>
-      <span class="font-mono tabular-nums text-sm font-medium text-[#141A17]">{{.NowFormatted}}</span>
+      <span class="font-mono tabular-nums text-sm font-medium text-[#141A17]" translate="no">{{.NowFormatted}}</span>
     </div>
   </div>
 
-  <div class="overflow-hidden rounded-xl border border-[#D8DFD4] bg-[#FFFFFF]">
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8DFD4] bg-[#ECEFE8] px-5 py-3">
-      <h2 class="text-sm font-semibold text-[#141A17]">Daftar Jalur Resmi</h2>
-      <span class="font-mono tabular-nums text-xs text-[#47544D]">{{len .Trails}} jalur terdaftar</span>
-    </div>
-
-    {{if .Trails}}
-    <div class="overflow-x-auto">
-      <table class="w-full border-collapse text-left text-sm">
-        <thead>
-          <tr class="border-b border-[#D8DFD4] text-xs font-semibold text-[#47544D]">
-            <th scope="col" class="px-5 py-3">Trail</th>
-            <th scope="col" class="px-5 py-3">Elevasi</th>
-            <th scope="col" class="px-5 py-3">Tarif Harian</th>
-            <th scope="col" class="px-5 py-3">Status</th>
-            <th scope="col" class="px-5 py-3">Cuaca Lapangan</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-[#D8DFD4]">
-          {{range .Trails}}
-          <tr class="hover:bg-[#F6F7F4]">
-            <td class="px-5 py-4 align-top">
-              <div class="font-semibold text-[#141A17]">{{.Name}}</div>
-              <p class="mt-0.5 max-w-md text-xs leading-relaxed text-[#47544D]">{{.WeatherNote}}</p>
-            </td>
-            <td class="px-5 py-4 align-top font-mono tabular-nums text-xs text-[#141A17]">
-              {{.ElevationM}} mdpl
-            </td>
-            <td class="px-5 py-4 align-top font-mono tabular-nums text-xs text-[#141A17]" translate="no">
-              Rp {{formatIDR .DailyTariffIDR}}
-            </td>
-            <td class="px-5 py-4 align-top" translate="no">
-              {{if eq .Status "OPEN"}}
-              <span class="inline-flex items-center rounded-full bg-[#ECFDF3] px-2.5 py-1 text-xs font-semibold text-[#15803D]">OPEN</span>
-              {{else}}
-              <span class="inline-flex items-center rounded-full bg-[#FEF2F2] px-2.5 py-1 text-xs font-semibold text-[#B91C1C]">CLOSED</span>
-              {{end}}
-            </td>
-            <td class="px-5 py-4 align-top" translate="no">
-              {{if eq .WeatherCondition "CERAH"}}
-              <span class="inline-flex items-center rounded-full bg-[#ECFDF3] px-2.5 py-1 text-xs font-semibold text-[#15803D]">CERAH</span>
-              {{else if eq .WeatherCondition "BERKABUT"}}
-              <span class="inline-flex items-center rounded-full bg-[#FFFBEB] px-2.5 py-1 text-xs font-semibold text-[#B45309]">BERKABUT</span>
-              {{else if eq .WeatherCondition "HUJAN"}}
-              <span class="inline-flex items-center rounded-full bg-[#EFF6FF] px-2.5 py-1 text-xs font-semibold text-[#1D4ED8]">HUJAN</span>
-              {{else}}
-              <span class="inline-flex items-center rounded-full bg-[#FEF2F2] px-2.5 py-1 text-xs font-semibold text-[#B91C1C]">{{.WeatherCondition}}</span>
-              {{end}}
-            </td>
-          </tr>
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <form
+      method="get"
+      action="/"
+      hx-get="/partials/quotas"
+      hx-target="#quota-board"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+      hx-trigger="change, submit"
+      class="flex flex-wrap items-end gap-3 rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4"
+    >
+      <div class="min-w-[170px] flex-1 space-y-1">
+        <label for="filter-trail" class="block text-xs font-semibold text-[#141A17]">Filter Jalur</label>
+        <select
+          id="filter-trail"
+          name="trail"
+          class="w-full rounded-lg border border-[#D8DFD4] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+        >
+          <option value="">Semua Jalur ({{len .Board.AllTrails}})</option>
+          {{range .Board.AllTrails}}
+          <option value="{{.Slug}}" {{if eq $.Board.SelectedTrail .Slug}}selected{{end}}>{{.Name}}</option>
           {{end}}
-        </tbody>
-      </table>
-    </div>
-    {{else}}
-    <div class="px-5 py-8 text-center text-sm text-[#47544D]">
-      Belum ada data jalur pendakian. Jalankan aplikasi dengan <code class="font-mono text-[#141A17]">RUN_SEED=true</code> untuk mengisi data awal.
-    </div>
-    {{end}}
+        </select>
+      </div>
+
+      <div class="w-40 space-y-1">
+        <label for="filter-days" class="block text-xs font-semibold text-[#141A17]">Rentang Hari</label>
+        <select
+          id="filter-days"
+          name="days"
+          class="w-full rounded-lg border border-[#D8DFD4] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+        >
+          <option value="14" {{if eq .Board.SelectedDays 14}}selected{{end}}>14 Hari ke Depan</option>
+          <option value="7" {{if eq .Board.SelectedDays 7}}selected{{end}}>7 Hari ke Depan</option>
+        </select>
+      </div>
+
+      <button type="submit" class="rounded-lg bg-[#1B4D3E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
+        Terapkan
+      </button>
+    </form>
+
+    <form id="lookup-simaksi" method="get" action="/simaksi/lookup" class="flex flex-wrap items-end gap-3 rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4">
+      <div class="min-w-[200px] flex-1 space-y-1">
+        <label for="simaksi-code-input" class="block text-xs font-semibold text-[#141A17]">Verifikasi Cepat e-Simaksi</label>
+        <input
+          id="simaksi-code-input"
+          name="code"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Kode booking (contoh: GNK-DEMO-ACTIVE01)…"
+          class="w-full rounded-lg border border-[#D8DFD4] bg-[#FFFFFF] px-3.5 py-2 font-mono text-sm text-[#141A17] placeholder:font-sans placeholder:text-[#47544D]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+        >
+      </div>
+      <button type="submit" class="rounded-lg border border-[#1B4D3E] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#1B4D3E] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+        Cek e-Simaksi
+      </button>
+    </form>
   </div>
+
+  {{if .LookupError}}
+  <div role="alert" aria-live="polite" class="rounded-xl border border-[#B45309]/30 bg-[#FFFBEB] px-4 py-3 text-sm font-medium text-[#B45309]">
+    {{.LookupError}}
+  </div>
+  {{end}}
+
+  {{template "quota_board" .Board}}
 </section>
 {{end}}

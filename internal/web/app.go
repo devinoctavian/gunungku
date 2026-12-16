@@ -63,12 +63,6 @@ type trailSummary struct {
 	WeatherNote      string
 }
 
-type homeViewData struct {
-	baseViewData
-	NowFormatted string
-	Trails       []trailSummary
-}
-
 // New constructs a configured App instance.
 func New(cfg Config) (*App, error) {
 	if cfg.DB == nil {
@@ -92,13 +86,6 @@ func New(cfg Config) (*App, error) {
 		nowFn = func() time.Time { return time.Now().In(loc) }
 	}
 
-	pages := []string{
-		"home.html",
-		"login.html",
-		"register.html",
-		"role_shell.html",
-		"error.html",
-	}
 	funcs := template.FuncMap{
 		"formatIDR": formatIDR,
 		"hasRole": func(u *auth.Claims, roles ...string) bool {
@@ -114,13 +101,29 @@ func New(cfg Config) (*App, error) {
 		},
 	}
 
-	parsed := make(map[string]*template.Template, len(pages))
-	for _, page := range pages {
-		tmpl, err := template.New("layout").Funcs(funcs).ParseFS(templatesFS, "templates/layout.html", "templates/"+page)
-		if err != nil {
-			return nil, fmt.Errorf("parse template %s: %w", page, err)
+	pageFiles := map[string][]string{
+		"home.html":       {"templates/layout.html", "templates/quota_board.html", "templates/home.html"},
+		"simaksi.html":    {"templates/layout.html", "templates/simaksi.html"},
+		"login.html":      {"templates/layout.html", "templates/login.html"},
+		"register.html":   {"templates/layout.html", "templates/register.html"},
+		"role_shell.html": {"templates/layout.html", "templates/role_shell.html"},
+		"error.html":      {"templates/layout.html", "templates/error.html"},
+		"quota_board.html": {
+			"templates/quota_board.html",
+		},
+	}
+
+	parsed := make(map[string]*template.Template, len(pageFiles))
+	for name, files := range pageFiles {
+		rootName := "layout"
+		if name == "quota_board.html" {
+			rootName = "quota_board"
 		}
-		parsed[page] = tmpl
+		tmpl, err := template.New(rootName).Funcs(funcs).ParseFS(templatesFS, files...)
+		if err != nil {
+			return nil, fmt.Errorf("parse template %s: %w", name, err)
+		}
+		parsed[name] = tmpl
 	}
 
 	return &App{
@@ -153,6 +156,9 @@ func (a *App) Handler() http.Handler {
 
 	r.Get("/health", a.handleHealth)
 	r.Get("/", a.handleHome)
+	r.Get("/partials/quotas", a.handleQuotasPartial)
+	r.Get("/simaksi/lookup", a.handleSimaksiLookup)
+	r.Get("/simaksi/{code}", a.handleSimaksiDetail)
 
 	r.Get("/login", a.handleLoginForm)
 	r.Post("/login", a.handleLoginSubmit)
@@ -284,34 +290,6 @@ func (a *App) handleHealth(w http.ResponseWriter, r *http.Request) {
 		"node":          a.nodeName,
 		"db_latency_ms": ms,
 	})
-}
-
-func (a *App) handleHome(w http.ResponseWriter, r *http.Request) {
-	base := a.newBaseViewData(r, "Status Jalur")
-	var trails []trailSummary
-	if base.DBHealthy {
-		rows, err := a.db.QueryContext(r.Context(),
-			`SELECT name, slug, elevation_m, daily_tariff_idr, status, weather_condition, weather_note
-			 FROM trails
-			 ORDER BY id ASC`,
-		)
-		if err == nil {
-			defer rows.Close()
-			for rows.Next() {
-				var t trailSummary
-				if scanErr := rows.Scan(&t.Name, &t.Slug, &t.ElevationM, &t.DailyTariffIDR, &t.Status, &t.WeatherCondition, &t.WeatherNote); scanErr == nil {
-					trails = append(trails, t)
-				}
-			}
-		}
-	}
-
-	data := homeViewData{
-		baseViewData: base,
-		NowFormatted: a.now().In(config.WIBLocation()).Format("02 Jan 2006 15:04 WIB"),
-		Trails:       trails,
-	}
-	a.render(w, http.StatusOK, "home.html", data)
 }
 
 func formatIDR(amount int) string {
