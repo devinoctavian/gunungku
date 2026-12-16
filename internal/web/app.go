@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"database/sql"
 	"embed"
 	"encoding/json"
@@ -8,9 +9,11 @@ import (
 	"html/template"
 	"math"
 	"net/http"
+	"net/url"
 	"os"
 	"time"
 
+	"github.com/devinoctavian/gunungku/internal/auth"
 	"github.com/devinoctavian/gunungku/internal/config"
 	"github.com/devinoctavian/gunungku/internal/db"
 	"github.com/go-chi/chi/v5"
@@ -19,6 +22,10 @@ import (
 
 //go:embed templates/*.html
 var templatesFS embed.FS
+
+type contextKey string
+
+const claimsContextKey contextKey = "gunungku_claims"
 
 // Config configures the GunungKu web application.
 type Config struct {
@@ -34,7 +41,16 @@ type App struct {
 	nodeName  string
 	jwtSecret string
 	now       func() time.Time
-	homeTmpl  *template.Template
+	templates map[string]*template.Template
+}
+
+type baseViewData struct {
+	Title       string
+	NodeName    string
+	DBHealthy   bool
+	DBLatencyMS float64
+	User        *auth.Claims
+	CurrentPath string
 }
 
 type trailSummary struct {
@@ -48,10 +64,7 @@ type trailSummary struct {
 }
 
 type homeViewData struct {
-	Title        string
-	NodeName     string
-	DBHealthy    bool
-	DBLatencyMS  float64
+	baseViewData
 	NowFormatted string
 	Trails       []trailSummary
 }
@@ -69,25 +82,53 @@ func New(cfg Config) (*App, error) {
 			nodeName = "Web-Local"
 		}
 	}
+	jwtSecret := cfg.JWTSecret
+	if jwtSecret == "" {
+		jwtSecret = "dev-gunungku-shared-secret-change-in-prod"
+	}
 	nowFn := cfg.Now
 	if nowFn == nil {
 		loc := config.WIBLocation()
 		nowFn = func() time.Time { return time.Now().In(loc) }
 	}
 
-	homeTmpl, err := template.New("layout").Funcs(template.FuncMap{
+	pages := []string{
+		"home.html",
+		"login.html",
+		"register.html",
+		"role_shell.html",
+		"error.html",
+	}
+	funcs := template.FuncMap{
 		"formatIDR": formatIDR,
-	}).ParseFS(templatesFS, "templates/layout.html", "templates/home.html")
-	if err != nil {
-		return nil, fmt.Errorf("parse home templates: %w", err)
+		"hasRole": func(u *auth.Claims, roles ...string) bool {
+			if u == nil {
+				return false
+			}
+			for _, role := range roles {
+				if u.Role == role {
+					return true
+				}
+			}
+			return false
+		},
+	}
+
+	parsed := make(map[string]*template.Template, len(pages))
+	for _, page := range pages {
+		tmpl, err := template.New("layout").Funcs(funcs).ParseFS(templatesFS, "templates/layout.html", "templates/"+page)
+		if err != nil {
+			return nil, fmt.Errorf("parse template %s: %w", page, err)
+		}
+		parsed[page] = tmpl
 	}
 
 	return &App{
 		db:        cfg.DB,
 		nodeName:  nodeName,
-		jwtSecret: cfg.JWTSecret,
+		jwtSecret: jwtSecret,
 		now:       nowFn,
-		homeTmpl:  homeTmpl,
+		templates: parsed,
 	}, nil
 }
 
@@ -108,9 +149,30 @@ func (a *App) Handler() http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.Recoverer)
 	r.Use(a.nodeHeaderMiddleware)
+	r.Use(a.optionalAuthMiddleware)
 
 	r.Get("/health", a.handleHealth)
 	r.Get("/", a.handleHome)
+
+	r.Get("/login", a.handleLoginForm)
+	r.Post("/login", a.handleLoginSubmit)
+	r.Get("/register", a.handleRegisterForm)
+	r.Post("/register", a.handleRegisterSubmit)
+	r.Post("/logout", a.handleLogout)
+
+	r.Group(func(r chi.Router) {
+		r.Use(a.requireRole("HIKER", "RANGER", "ADMIN"))
+		r.Get("/hiker", a.handleHikerDashboard)
+	})
+	r.Group(func(r chi.Router) {
+		r.Use(a.requireRole("RANGER", "ADMIN"))
+		r.Get("/ranger", a.handleRangerDashboard)
+	})
+	r.Group(func(r chi.Router) {
+		r.Use(a.requireRole("ADMIN"))
+		r.Get("/admin", a.handleAdminDashboard)
+	})
+
 	return r
 }
 
@@ -119,6 +181,87 @@ func (a *App) nodeHeaderMiddleware(next http.Handler) http.Handler {
 		w.Header().Set("X-GunungKu-Node", a.nodeName)
 		next.ServeHTTP(w, r)
 	})
+}
+
+func (a *App) optionalAuthMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		cookie, err := r.Cookie(auth.CookieName)
+		if err == nil && cookie.Value != "" {
+			if claims, verifyErr := auth.Verify(a.jwtSecret, cookie.Value, a.now()); verifyErr == nil {
+				ctx := context.WithValue(r.Context(), claimsContextKey, claims)
+				r = r.WithContext(ctx)
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func (a *App) requireRole(allowedRoles ...string) func(http.Handler) http.Handler {
+	allowed := make(map[string]struct{}, len(allowedRoles))
+	for _, role := range allowedRoles {
+		allowed[role] = struct{}{}
+	}
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			claims := claimsFromContext(r.Context())
+			if claims == nil {
+				nextTarget := r.URL.RequestURI()
+				http.Redirect(w, r, "/login?next="+url.QueryEscape(nextTarget), http.StatusSeeOther)
+				return
+			}
+			if _, ok := allowed[claims.Role]; !ok {
+				a.renderError(w, r, http.StatusForbidden, "Akses Ditolak", "Peran akun Anda tidak memiliki izin untuk membuka halaman ini.")
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+func claimsFromContext(ctx context.Context) *auth.Claims {
+	claims, _ := ctx.Value(claimsContextKey).(*auth.Claims)
+	return claims
+}
+
+func (a *App) newBaseViewData(r *http.Request, title string) baseViewData {
+	latency, pingErr := db.PingLatency(r.Context(), a.db)
+	ms := math.Round(float64(latency.Microseconds())/10.0) / 100.0
+	return baseViewData{
+		Title:       title,
+		NodeName:    a.nodeName,
+		DBHealthy:   pingErr == nil,
+		DBLatencyMS: ms,
+		User:        claimsFromContext(r.Context()),
+		CurrentPath: r.URL.Path,
+	}
+}
+
+func (a *App) render(w http.ResponseWriter, status int, page string, data any) {
+	tmpl, ok := a.templates[page]
+	if !ok {
+		http.Error(w, "template tidak ditemukan", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	if err := tmpl.ExecuteTemplate(w, "layout", data); err != nil {
+		http.Error(w, "gagal merender halaman", http.StatusInternalServerError)
+	}
+}
+
+func (a *App) renderError(w http.ResponseWriter, r *http.Request, status int, heading, message string) {
+	data := struct {
+		baseViewData
+		StatusCode int
+		Heading    string
+		Message    string
+	}{
+		baseViewData: a.newBaseViewData(r, heading),
+		StatusCode:   status,
+		Heading:      heading,
+		Message:      message,
+	}
+	a.render(w, status, "error.html", data)
 }
 
 func (a *App) handleHealth(w http.ResponseWriter, r *http.Request) {
@@ -144,11 +287,9 @@ func (a *App) handleHealth(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) handleHome(w http.ResponseWriter, r *http.Request) {
-	latency, pingErr := db.PingLatency(r.Context(), a.db)
-	ms := math.Round(float64(latency.Microseconds())/10.0) / 100.0
-
+	base := a.newBaseViewData(r, "Status Jalur")
 	var trails []trailSummary
-	if pingErr == nil {
+	if base.DBHealthy {
 		rows, err := a.db.QueryContext(r.Context(),
 			`SELECT name, slug, elevation_m, daily_tariff_idr, status, weather_condition, weather_note
 			 FROM trails
@@ -166,18 +307,11 @@ func (a *App) handleHome(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := homeViewData{
-		Title:        "Status Jalur",
-		NodeName:     a.nodeName,
-		DBHealthy:    pingErr == nil,
-		DBLatencyMS:  ms,
+		baseViewData: base,
 		NowFormatted: a.now().In(config.WIBLocation()).Format("02 Jan 2006 15:04 WIB"),
 		Trails:       trails,
 	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := a.homeTmpl.ExecuteTemplate(w, "layout", data); err != nil {
-		http.Error(w, "gagal merender halaman", http.StatusInternalServerError)
-	}
+	a.render(w, http.StatusOK, "home.html", data)
 }
 
 func formatIDR(amount int) string {

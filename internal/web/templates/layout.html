@@ -62,7 +62,7 @@
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
       <div class="flex items-center gap-3">
         <a href="/" class="inline-flex items-center gap-2.5 rounded-lg text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
-          <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#1B4D3E] text-white" aria-hidden="true">
+          <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1B4D3E] text-white" aria-hidden="true">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 19L9.5 7l4.5 7 3-4 4 9H3z"/>
             </svg>
@@ -74,14 +74,28 @@
         </a>
       </div>
 
-      <div class="flex flex-wrap items-center gap-3">
-        <nav aria-label="Navigasi utama" class="flex items-center gap-1.5">
-          <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <nav aria-label="Navigasi utama" class="flex flex-wrap items-center gap-1.5">
+          <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
             Status Jalur
           </a>
-          <a href="/health" class="rounded-lg px-3 py-2 text-sm font-medium text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
-            Health JSON
-          </a>
+          {{if .User}}
+            {{if hasRole .User "HIKER" "RANGER" "ADMIN"}}
+            <a href="/hiker" class="rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/hiker"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              Portal Hiker
+            </a>
+            {{end}}
+            {{if hasRole .User "RANGER" "ADMIN"}}
+            <a href="/ranger" class="rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/ranger"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              Posko Ranger
+            </a>
+            {{end}}
+            {{if hasRole .User "ADMIN"}}
+            <a href="/admin" class="rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/admin"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              Admin Balai
+            </a>
+            {{end}}
+          {{end}}
         </nav>
 
         <div class="inline-flex items-center gap-2 rounded-full border border-[#D8DFD4] bg-[#ECEFE8] px-3 py-1.5 text-xs font-medium text-[#141A17]" title="Identitas node EC2 aktif dan latensi database MariaDB" translate="no">
@@ -92,6 +106,29 @@
             {{if .DBHealthy}}DB {{printf "%.2f" .DBLatencyMS}} ms{{else}}DB Offline{{end}}
           </span>
         </div>
+
+        {{if .User}}
+        <div class="flex items-center gap-2 border-l border-[#D8DFD4] pl-2.5">
+          <span class="hidden text-xs text-[#47544D] sm:inline">
+            <span class="font-semibold text-[#141A17]">{{.User.FullName}}</span>
+            <span class="font-mono text-[11px]" translate="no">({{.User.Role}})</span>
+          </span>
+          <form method="post" action="/logout">
+            <button type="submit" class="rounded-lg border border-[#D8DFD4] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              Keluar
+            </button>
+          </form>
+        </div>
+        {{else}}
+        <div class="flex items-center gap-1.5 border-l border-[#D8DFD4] pl-2.5">
+          <a href="/login" class="rounded-lg px-3 py-1.5 text-sm font-medium text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            Masuk
+          </a>
+          <a href="/register" class="rounded-lg bg-[#1B4D3E] px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
+            Daftar Akun
+          </a>
+        </div>
+        {{end}}
       </div>
     </div>
   </header>
@@ -103,7 +140,7 @@
   <footer class="border-t border-[#D8DFD4] bg-[#FFFFFF]">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-[#47544D] sm:px-6">
       <p>GunungKu — Sistem Manajemen Pendakian, Kuota Harian &amp; Keselamatan SAR (Zona Waktu WIB / Asia/Jakarta).</p>
-      <p class="font-mono tabular-nums">Node: {{.NodeName}}</p>
+      <p class="font-mono tabular-nums" translate="no">Node: {{.NodeName}}</p>
     </div>
   </footer>
 </body>

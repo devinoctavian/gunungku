@@ -1,0 +1,64 @@
+{{define "content"}}
+<section aria-labelledby="login-heading" class="mx-auto max-w-md space-y-6">
+  <div class="space-y-2">
+    <h1 id="login-heading" class="scroll-mt-8 text-2xl font-bold tracking-[-0.025em] text-[#141A17]" style="text-wrap: balance;">
+      Masuk ke GunungKu
+    </h1>
+    <p class="text-sm text-[#47544D]">
+      Masuk sebagai <strong>Hiker</strong>, <strong>Ranger</strong>, atau <strong>Admin</strong> menggunakan akun terdaftar. Sesi berlaku otomatis di seluruh node server.
+    </p>
+  </div>
+
+  {{if .Error}}
+  <div role="alert" aria-live="polite" class="rounded-xl border border-[#B91C1C]/30 bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#B91C1C]">
+    {{.Error}}
+  </div>
+  {{end}}
+
+  <form method="post" action="/login" class="space-y-4 rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-6">
+    {{if .Next}}
+    <input type="hidden" name="next" value="{{.Next}}">
+    {{end}}
+
+    <div class="space-y-1.5">
+      <label for="login-email" class="block text-sm font-semibold text-[#141A17]">Email</label>
+      <input
+        id="login-email"
+        name="email"
+        type="email"
+        inputmode="email"
+        autocomplete="email"
+        spellcheck="false"
+        required
+        value="{{.Email}}"
+        placeholder="pendaki@gunungku.id…"
+        class="w-full rounded-lg border border-[#D8DFD4] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#141A17] placeholder:text-[#47544D]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+      >
+    </div>
+
+    <div class="space-y-1.5">
+      <label for="login-password" class="block text-sm font-semibold text-[#141A17]">Kata Sandi</label>
+      <input
+        id="login-password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        placeholder="Masukkan kata sandi…"
+        class="w-full rounded-lg border border-[#D8DFD4] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#141A17] placeholder:text-[#47544D]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+      >
+    </div>
+
+    <button type="submit" class="w-full rounded-lg bg-[#1B4D3E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
+      Masuk Akun
+    </button>
+  </form>
+
+  <p class="text-center text-sm text-[#47544D]">
+    Belum memiliki akun pendaki?
+    <a href="/register" class="font-semibold text-[#1B4D3E] underline underline-offset-4 hover:text-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+      Daftar akun baru
+    </a>
+  </p>
+</section>
+{{end}}
