@@ -21,7 +21,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 )
 
-//go:embed templates/*.html
+//go:embed all:templates
 var templatesFS embed.FS
 
 type contextKey string
@@ -108,21 +108,21 @@ func New(cfg Config) (*App, error) {
 	}
 
 	pageFiles := map[string][]string{
-		"home.html":               {"templates/layout.html", "templates/quota_board.html", "templates/home.html"},
-		"simaksi.html":            {"templates/layout.html", "templates/simaksi.html"},
-		"booking_new.html":        {"templates/layout.html", "templates/booking_new.html"},
-		"hiker_dashboard.html":    {"templates/layout.html", "templates/hiker_dashboard.html"},
-		"ranger_dashboard.html":   {"templates/layout.html", "templates/ranger_dashboard.html"},
-		"sar_page.html":           {"templates/layout.html", "templates/sar_board.html", "templates/sar_page.html"},
-		"admin_dashboard.html":    {"templates/layout.html", "templates/admin_dashboard.html"},
-		"admin_reports.html":      {"templates/layout.html", "templates/admin_reports.html"},
-		"admin_health.html":       {"templates/layout.html", "templates/admin_health_panel.html", "templates/admin_health.html"},
-		"login.html":              {"templates/layout.html", "templates/login.html"},
-		"register.html":           {"templates/layout.html", "templates/register.html"},
-		"error.html":              {"templates/layout.html", "templates/error.html"},
-		"quota_board.html":        {"templates/quota_board.html"},
-		"sar_board.html":          {"templates/sar_board.html"},
-		"admin_health_panel.html": {"templates/admin_health_panel.html"},
+		"home.html":               {"templates/layouts/base.html", "templates/partials/quota_board.html", "templates/pages/public/home.html"},
+		"simaksi.html":            {"templates/layouts/base.html", "templates/pages/public/simaksi.html"},
+		"booking_new.html":        {"templates/layouts/base.html", "templates/pages/hiker/booking_new.html"},
+		"hiker_dashboard.html":    {"templates/layouts/base.html", "templates/pages/hiker/dashboard.html"},
+		"ranger_dashboard.html":   {"templates/layouts/base.html", "templates/pages/ranger/dashboard.html"},
+		"sar_page.html":           {"templates/layouts/base.html", "templates/partials/sar_board.html", "templates/pages/ranger/sar.html"},
+		"admin_dashboard.html":    {"templates/layouts/base.html", "templates/pages/admin/dashboard.html"},
+		"admin_reports.html":      {"templates/layouts/base.html", "templates/pages/admin/reports.html"},
+		"admin_health.html":       {"templates/layouts/base.html", "templates/partials/admin_health_panel.html", "templates/pages/admin/health.html"},
+		"login.html":              {"templates/layouts/base.html", "templates/pages/auth/login.html"},
+		"register.html":           {"templates/layouts/base.html", "templates/pages/auth/register.html"},
+		"error.html":              {"templates/layouts/base.html", "templates/pages/error.html"},
+		"quota_board.html":        {"templates/partials/quota_board.html"},
+		"sar_board.html":          {"templates/partials/sar_board.html"},
+		"admin_health_panel.html": {"templates/partials/admin_health_panel.html"},
 	}
 
 	parsed := make(map[string]*template.Template, len(pageFiles))
