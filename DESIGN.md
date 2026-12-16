@@ -24,7 +24,7 @@ colors:
   state-alert-bg: "#FFF0F0"
 typography:
   sans: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif'
-  mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace'
+  mono: '"Inter", system-ui, -apple-system, sans-serif'
   display-tracking: "-0.025em"
 ---
 
@@ -52,7 +52,8 @@ Mengadopsi arsitektur OTA berkepercayaan tinggi ala **Booking.com** dan **Trip.c
 ## Typography & Data Hierarchy
 
 - **UI & Headings (`Plus Jakarta Sans`):** Keterbacaan copy Bahasa Indonesia yang tegas, heading fluida `.heading-display` (`clamp(1.375rem, 1.1rem + 1.2vw, 2rem)`), body padat `14px`.
-- **Operational Monospace (`JetBrains Mono` dengan `font-variant-numeric: tabular-nums`):** Khusus untuk kode booking (`GNK-...`), NIK, elevasi (`mdpl`), kuota (`14/50`), tarif PNBP, timestamp WIB, dan telemetri node EC2 (`Web-2 · DB 1.8ms`).
+- **Precision Numeric & Data (`Inter` dengan `font-variant-numeric: tabular-nums`):** Menggantikan font monospace (sesuai arahan pemilik produk per `R-06`) untuk keterbacaan gaya OTA pada kode booking (`GNK-...`), NIK, elevasi (`mdpl`), kuota (`14/50`), tarif PNBP, timestamp WIB, dan telemetri node di `/admin/health`.
+- **Header & Footer Chrome:** Header hanya menampilkan wordmark `GunungKu` tanpa ikon SVG atau subjudul; identitas node EC2 dan ping DB ditayangkan khusus pada `/admin/health`, endpoint JSON `/health`, serta HTTP header `X-GunungKu-Node`.
 
 ## Surface Modes
 

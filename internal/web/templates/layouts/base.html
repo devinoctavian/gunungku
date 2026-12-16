@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#003B95">
-  <title>{{if .Title}}{{.Title}} | {{end}}GunungKu · Smart Simaksi &amp; SAR Tracker</title>
+  <title>{{if .Title}}{{.Title}} | {{end}}GunungKu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -15,7 +15,7 @@
         extend: {
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+            mono: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
           }
         }
       }
@@ -27,6 +27,9 @@
       background-color: #F5F7FA;
       color: #1A1A1A;
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    }
+    code, pre, kbd, samp {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
     }
     a, button, summary, [role="button"] { touch-action: manipulation; }
     a[href], button:not(:disabled), summary, select:not(:disabled), label[for], input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
@@ -71,30 +74,13 @@
   <header class="bg-[#003B95] text-white">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
       <div class="flex items-center justify-between gap-3 py-3">
-        <a href="/" class="inline-flex min-h-[44px] min-w-0 items-center gap-2.5 rounded text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB700]">
-          <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded border border-white/25 bg-[#00224F] text-white" aria-hidden="true">
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 19L9.5 7l4.5 7 3-4 4 9H3z"/>
-            </svg>
-          </span>
-          <span class="flex min-w-0 flex-col">
-            <span class="truncate text-lg font-bold tracking-[-0.02em] leading-tight" translate="no">GunungKu</span>
-            <span class="hidden truncate text-xs text-white/85 leading-tight sm:block">Balai Taman Nasional · Smart Simaksi &amp; SAR</span>
-          </span>
+        <a href="/" class="inline-flex min-h-[44px] min-w-0 items-center rounded text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB700]">
+          <span class="truncate text-xl font-bold tracking-[-0.02em] leading-tight" translate="no">GunungKu</span>
         </a>
 
         <div class="hidden md:flex md:items-center md:gap-3">
-          <div class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#00224F] px-3 py-1.5 text-xs font-medium text-white" title="Identitas node EC2 aktif dan latensi database MariaDB" translate="no">
-            <span class="h-2 w-2 rounded-full {{if .DBHealthy}}bg-[#008234]{{else}}bg-[#CC0000]{{end}}" aria-hidden="true"></span>
-            <span class="font-mono tabular-nums">{{.NodeName}}</span>
-            <span class="text-white/60" aria-hidden="true">·</span>
-            <span class="font-mono tabular-nums text-white/90">
-              {{if .DBHealthy}}DB {{printf "%.2f" .DBLatencyMS}} ms{{else}}DB Offline{{end}}
-            </span>
-          </div>
-
           {{if .User}}
-          <div class="flex items-center gap-2.5 border-l border-white/20 pl-3">
+          <div class="flex items-center gap-2.5">
             <span class="hidden text-xs text-white/90 lg:inline">
               <span class="font-semibold text-white">{{.User.FullName}}</span>
               <span class="font-mono text-[11px] text-white/80" translate="no">({{.User.Role}})</span>
@@ -106,7 +92,7 @@
             </form>
           </div>
           {{else}}
-          <div class="flex items-center gap-2 border-l border-white/20 pl-3">
+          <div class="flex items-center gap-2">
             <a href="/login" class="inline-flex min-h-[44px] items-center rounded border border-white/70 bg-transparent px-3.5 py-2 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB700]">
               Masuk
             </a>
@@ -117,11 +103,7 @@
           {{end}}
         </div>
 
-        <div class="flex items-center gap-2 md:hidden">
-          <div class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#00224F] px-2.5 py-1 text-[11px] font-medium text-white" translate="no">
-            <span class="h-2 w-2 rounded-full {{if .DBHealthy}}bg-[#008234]{{else}}bg-[#CC0000]{{end}}" aria-hidden="true"></span>
-            <span class="font-mono tabular-nums">{{.NodeName}}</span>
-          </div>
+        <div class="flex items-center md:hidden">
           <button
             id="mobile-nav-toggle"
             type="button"
@@ -191,10 +173,7 @@
         {{end}}
       </nav>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-2.5 text-xs text-white/90">
-        <span class="font-mono tabular-nums" translate="no">
-          {{.NodeName}} · {{if .DBHealthy}}DB {{printf "%.2f" .DBLatencyMS}} ms{{else}}DB Offline{{end}}
-        </span>
+      <div class="flex flex-wrap items-center justify-end gap-2 border-t border-white/15 pt-2.5 text-xs text-white/90">
         {{if .User}}
         <form method="post" action="/logout">
           <button type="submit" class="inline-flex min-h-[44px] items-center rounded border border-white/60 bg-transparent px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB700]">
@@ -268,7 +247,6 @@
   <footer class="bg-[#00224F] text-white/90">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs sm:px-6">
       <p>GunungKu: Sistem Manajemen Pendakian, Kuota Harian &amp; Keselamatan SAR (Zona Waktu WIB / Asia/Jakarta).</p>
-      <p class="font-mono tabular-nums text-white" translate="no">Node: {{.NodeName}}</p>
     </div>
   </footer>
 

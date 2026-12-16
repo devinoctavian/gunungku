@@ -23,7 +23,6 @@ type nodeTelemetry struct {
 }
 
 type baseViewData struct {
-	nodeTelemetry
 	Title            string
 	User             *auth.Claims
 	CurrentPath      string
@@ -108,7 +107,6 @@ func (a *App) newBaseViewData(r *http.Request, title string) baseViewData {
 	path := r.URL.Path
 	isOperate := strings.HasPrefix(path, "/ranger") || strings.HasPrefix(path, "/admin")
 	return baseViewData{
-		nodeTelemetry:    a.measureDB(r.Context()),
 		Title:            title,
 		User:             claimsFromContext(r.Context()),
 		CurrentPath:      path,

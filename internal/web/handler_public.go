@@ -43,9 +43,8 @@ type quotaBoardViewData struct {
 
 type homePublicViewData struct {
 	baseViewData
-	NowFormatted string
-	LookupError  string
-	Board        quotaBoardViewData
+	LookupError string
+	Board       quotaBoardViewData
 }
 
 type simaksiMemberView struct {
@@ -116,7 +115,6 @@ func (a *App) handleHome(w http.ResponseWriter, r *http.Request) {
 
 	a.render(w, http.StatusOK, "home.html", homePublicViewData{
 		baseViewData: base,
-		NowFormatted: a.now().In(config.WIBLocation()).Format("02 Jan 2006 15:04 WIB"),
 		LookupError:  lookupErr,
 		Board:        board,
 	})
