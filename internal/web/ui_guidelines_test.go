@@ -1,8 +1,12 @@
 package web_test
 
 import (
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 )
@@ -16,20 +20,22 @@ func TestAllRoutesComplyWithDesignGuideAndAntiSlopFloor(t *testing.T) {
 	adminCookie := loginUser(t, h, "admin@gunungku.id", "gunungku-admin")
 
 	routes := []struct {
-		path   string
-		cookie *http.Cookie
+		path       string
+		cookie     *http.Cookie
+		isOperate  bool
+		needsLabel bool
 	}{
-		{"/", nil},
-		{"/login", nil},
-		{"/register", nil},
-		{"/simaksi/GNK-DEMO-ACTIVE01", nil},
-		{"/hiker", hikerCookie},
-		{"/bookings/new", hikerCookie},
-		{"/ranger", rangerCookie},
-		{"/ranger/sar", rangerCookie},
-		{"/admin", adminCookie},
-		{"/admin/reports", adminCookie},
-		{"/admin/health", adminCookie},
+		{"/", nil, false, false},
+		{"/login", nil, false, true},
+		{"/register", nil, false, true},
+		{"/simaksi/GNK-DEMO-ACTIVE01", nil, false, false},
+		{"/hiker", hikerCookie, false, false},
+		{"/bookings/new", hikerCookie, false, true},
+		{"/ranger", rangerCookie, true, true},
+		{"/ranger/sar", rangerCookie, true, false},
+		{"/admin", adminCookie, true, true},
+		{"/admin/reports", adminCookie, true, false},
+		{"/admin/health", adminCookie, true, false},
 	}
 
 	bannedTokens := []string{
@@ -72,10 +78,68 @@ func TestAllRoutesComplyWithDesignGuideAndAntiSlopFloor(t *testing.T) {
 			}
 		}
 
+		if rt.isOperate && !strings.Contains(body, "<aside") {
+			t.Fatalf("GET %s (Operate surface) expected desktop side-rail <aside>", rt.path)
+		}
+		if !rt.isOperate && strings.Contains(body, "<aside") {
+			t.Fatalf("GET %s (non-Operate surface) unexpected <aside>", rt.path)
+		}
+		if rt.needsLabel && !strings.Contains(body, "<label") {
+			t.Fatalf("GET %s (form surface) expected explicit <label> elements", rt.path)
+		}
+
 		for _, banned := range bannedTokens {
 			if strings.Contains(body, banned) {
 				t.Fatalf("GET %s contains banned AI-slop token %q", rt.path, banned)
 			}
+		}
+	}
+}
+
+func TestWebHandlersUseInjectedClock(t *testing.T) {
+	entries, err := os.ReadDir(".")
+	if err != nil {
+		t.Fatalf("read internal/web dir: %v", err)
+	}
+
+	fset := token.NewFileSet()
+	for _, entry := range entries {
+		name := entry.Name()
+		if entry.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+
+		fileAst, err := parser.ParseFile(fset, name, nil, 0)
+		if err != nil {
+			t.Fatalf("parse %s: %v", name, err)
+		}
+
+		for _, decl := range fileAst.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Body == nil {
+				continue
+			}
+			allowTimeNow := name == "app.go" && fn.Name.Name == "New" && fn.Recv == nil
+			if allowTimeNow {
+				continue
+			}
+
+			ast.Inspect(fn.Body, func(n ast.Node) bool {
+				call, ok := n.(*ast.CallExpr)
+				if !ok {
+					return true
+				}
+				sel, ok := call.Fun.(*ast.SelectorExpr)
+				if !ok {
+					return true
+				}
+				pkg, ok := sel.X.(*ast.Ident)
+				if ok && pkg.Name == "time" && sel.Sel.Name == "Now" {
+					pos := fset.Position(call.Pos())
+					t.Errorf("%s:%d: direct time.Now() call in %s is forbidden; use a.now()", name, pos.Line, fn.Name.Name)
+				}
+				return true
+			})
 		}
 	}
 }
