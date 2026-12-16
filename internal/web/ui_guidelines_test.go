@@ -41,6 +41,8 @@ func TestAllRoutesComplyWithDesignGuideAndAntiSlopFloor(t *testing.T) {
 	bannedTokens := []string{
 		"border-l-4",
 		"placeholder:text-[#47544D]/70",
+		"#1B4D3E",
+		"#F6F7F4",
 		"hx-push-url=\"true\"",
 		"—",
 		"🔥",
@@ -72,6 +74,7 @@ func TestAllRoutesComplyWithDesignGuideAndAntiSlopFloor(t *testing.T) {
 			`<h1`,
 			`Plus Jakarta Sans`,
 			`JetBrains Mono`,
+			`#003B95`,
 			`Web-UI`,
 			`cursor: pointer`,
 			`id="mobile-nav-toggle"`,
