@@ -21,7 +21,7 @@
     {{end}}
 
     <div class="space-y-1.5">
-      <label for="login-email" class="block text-sm font-semibold text-[#1A1A1A]">Email</label>
+      <label for="login-email" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1A1A1A]">{{icon "mail" "h-4 w-4 text-[#595959]"}}<span>Email</span></label>
       <input
         id="login-email"
         name="email"
@@ -37,7 +37,7 @@
     </div>
 
     <div class="space-y-1.5">
-      <label for="login-password" class="block text-sm font-semibold text-[#1A1A1A]">Kata Sandi</label>
+      <label for="login-password" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1A1A1A]">{{icon "lock" "h-4 w-4 text-[#595959]"}}<span>Kata Sandi</span></label>
       <input
         id="login-password"
         name="password"
@@ -49,8 +49,9 @@
       >
     </div>
 
-    <button type="submit" class="min-h-[44px] w-full rounded bg-[#006CE4] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4] focus-visible:ring-offset-2">
-      Masuk Akun
+    <button type="submit" class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded bg-[#006CE4] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4] focus-visible:ring-offset-2">
+      {{icon "log-in" "h-4 w-4"}}
+      <span>Masuk Akun</span>
     </button>
   </form>
 

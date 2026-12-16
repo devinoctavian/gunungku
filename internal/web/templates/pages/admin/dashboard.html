@@ -20,7 +20,10 @@
   <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
     <form method="post" action="/admin/quotas" class="space-y-4 rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4 sm:p-5">
       <div class="space-y-0.5">
-        <h2 class="text-sm font-bold text-[#003B95]">Atur Kapasitas Daily Quota</h2>
+        <h2 class="inline-flex items-center gap-2 text-sm font-bold text-[#003B95]">
+          {{icon "calendar" "h-4 w-4"}}
+          <span>Atur Kapasitas Daily Quota</span>
+        </h2>
         <p class="text-xs text-[#595959]">Menyesuaikan kapasitas maksimal tanpa menghapus kursi yang sudah terpesan.</p>
       </div>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -52,7 +55,10 @@
 
     <form method="post" action="/admin/trails" class="space-y-4 rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4 sm:p-5">
       <div class="space-y-0.5">
-        <h2 class="text-sm font-bold text-[#003B95]">Tambah Trail Baru</h2>
+        <h2 class="inline-flex items-center gap-2 text-sm font-bold text-[#003B95]">
+          {{icon "plus" "h-4 w-4"}}
+          <span>Tambah Trail Baru</span>
+        </h2>
         <p class="text-xs text-[#595959]">Menambahkan jalur resmi baru beserta tarif retribusi harian per pendaki.</p>
       </div>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -84,7 +90,10 @@
   </div>
 
   <div class="space-y-4">
-    <h2 class="text-base font-bold text-[#1A1A1A]">Master Trail, Checkpoint &amp; Penutupan Darurat</h2>
+    <h2 class="inline-flex items-center gap-2 text-base font-bold text-[#1A1A1A]">
+      {{icon "map" "h-4 w-4 text-[#003B95]"}}
+      <span>Master Trail, Checkpoint &amp; Penutupan Darurat</span>
+    </h2>
     {{range .Trails}}
     <article class="overflow-hidden rounded-lg border border-[#E7E7E7] bg-[#FFFFFF]">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E7E7] bg-[#F0F6FF] px-4 py-3.5 sm:px-5">
@@ -102,13 +111,15 @@
         <form method="post" action="/admin/trails/{{.Slug}}/status" {{if eq .Status "OPEN"}}onsubmit="return window.confirm('Tutup jalur darurat? Booking dan Check-In baru akan langsung diblokir.')"{{end}}>
           {{if eq .Status "OPEN"}}
           <input type="hidden" name="status" value="CLOSED">
-          <button type="submit" class="min-h-[44px] rounded border border-[#CC0000]/40 bg-[#FFF0F0] px-3.5 py-2 text-xs font-semibold text-[#CC0000] hover:bg-[#FFF0F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]">
-            Tutup Darurat (CLOSED)
+          <button type="submit" class="inline-flex min-h-[44px] items-center gap-1.5 rounded border border-[#CC0000]/40 bg-[#FFF0F0] px-3.5 py-2 text-xs font-semibold text-[#CC0000] hover:bg-[#FFF0F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]">
+            {{icon "alert-triangle" "h-3.5 w-3.5"}}
+            <span>Tutup Darurat (CLOSED)</span>
           </button>
           {{else}}
           <input type="hidden" name="status" value="OPEN">
-          <button type="submit" class="min-h-[44px] rounded bg-[#008234] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#006B2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006B2B]">
-            Buka Kembali (OPEN)
+          <button type="submit" class="inline-flex min-h-[44px] items-center gap-1.5 rounded bg-[#008234] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#006B2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006B2B]">
+            {{icon "check-circle" "h-3.5 w-3.5"}}
+            <span>Buka Kembali (OPEN)</span>
           </button>
           {{end}}
         </form>
@@ -200,7 +211,10 @@
 
   <div class="overflow-hidden rounded-lg border border-[#E7E7E7] bg-[#FFFFFF]">
     <div class="flex items-center justify-between border-b border-[#E7E7E7] bg-[#F0F6FF] px-5 py-3">
-      <h2 class="text-sm font-bold text-[#003B95]">Booking CONFIRMED (Pembatalan Administratif)</h2>
+      <h2 class="inline-flex items-center gap-2 text-sm font-bold text-[#003B95]">
+        {{icon "ticket" "h-4 w-4"}}
+        <span>Booking CONFIRMED (Pembatalan Administratif)</span>
+      </h2>
       <span class="font-mono tabular-nums text-xs font-medium text-[#003B95]">{{len .ConfirmedBookings}} booking</span>
     </div>
     {{if .ConfirmedBookings}}
@@ -230,8 +244,9 @@
             <td class="px-5 py-3 text-right">
               <form method="post" action="/bookings/{{.BookingCode}}/cancel" onsubmit="return window.confirm('Batalkan booking ini dan kembalikan kuota harian?')">
                 <input type="hidden" name="return_to" value="/admin">
-                <button type="submit" class="min-h-[44px] rounded border border-[#CC0000]/40 bg-[#FFF0F0] px-3.5 py-2 text-xs font-semibold text-[#CC0000] hover:bg-[#FFF0F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]">
-                  Batalkan &amp; Kembalikan Kuota
+                <button type="submit" class="inline-flex min-h-[44px] items-center gap-1.5 rounded border border-[#CC0000]/40 bg-[#FFF0F0] px-3.5 py-2 text-xs font-semibold text-[#CC0000] hover:bg-[#FFF0F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]">
+                  {{icon "x-circle" "h-3.5 w-3.5"}}
+                  <span>Batalkan &amp; Kembalikan Kuota</span>
                 </button>
               </form>
             </td>

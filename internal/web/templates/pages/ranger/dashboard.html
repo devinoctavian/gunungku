@@ -10,11 +10,13 @@
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-2.5">
-      <span class="rounded-full bg-[#F0F6FF] px-3 py-1.5 font-mono tabular-nums text-xs font-semibold text-[#003B95]" translate="no">
-        {{.ActiveClimbing}} tim aktif di gunung
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-[#F0F6FF] px-3 py-1.5 font-mono tabular-nums text-xs font-semibold text-[#003B95]" translate="no">
+        {{icon "users" "h-3.5 w-3.5"}}
+        <span>{{.ActiveClimbing}} tim aktif di gunung</span>
       </span>
-      <a href="/ranger/sar" class="inline-flex min-h-[44px] items-center rounded bg-[#006CE4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4] focus-visible:ring-offset-2">
-        Buka SAR Board Live
+      <a href="/ranger/sar" class="inline-flex min-h-[44px] items-center gap-2 rounded bg-[#006CE4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4] focus-visible:ring-offset-2">
+        {{icon "activity" "h-4 w-4"}}
+        <span>Buka SAR Board Live</span>
       </a>
     </div>
   </div>
@@ -38,14 +40,18 @@
         class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3.5 py-2 font-mono text-sm text-[#1A1A1A] placeholder:font-sans placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
       >
     </div>
-    <button type="submit" class="min-h-[44px] rounded bg-[#006CE4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
-      Buka Panel Aksi
+    <button type="submit" class="inline-flex min-h-[44px] items-center gap-1.5 rounded bg-[#006CE4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
+      {{icon "search" "h-4 w-4"}}
+      <span>Buka Panel Aksi</span>
     </button>
   </form>
 
   <div class="overflow-hidden rounded-lg border border-[#E7E7E7] bg-[#FFFFFF]">
     <div class="flex items-center justify-between border-b border-[#E7E7E7] bg-[#F0F6FF] px-5 py-3">
-      <h2 class="text-sm font-bold text-[#003B95]">Antrean Check-In Basecamp (CONFIRMED)</h2>
+      <h2 class="inline-flex items-center gap-2 text-sm font-bold text-[#003B95]">
+        {{icon "users" "h-4 w-4"}}
+        <span>Antrean Check-In Basecamp (CONFIRMED)</span>
+      </h2>
       <span class="font-mono tabular-nums text-xs font-medium text-[#003B95]" translate="no">Hari ini: {{.TodayISO}}</span>
     </div>
 
@@ -92,8 +98,9 @@
                 {{if eq .TrailStatus "OPEN"}}
                 <form method="post" action="/ranger/bookings/{{.BookingCode}}/check-in">
                   <input type="hidden" name="return_to" value="/ranger">
-                  <button type="submit" class="min-h-[44px] rounded bg-[#006CE4] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
-                    Check-In
+                  <button type="submit" class="inline-flex min-h-[44px] items-center gap-1.5 rounded bg-[#006CE4] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
+                    {{icon "check-circle" "h-3.5 w-3.5"}}
+                    <span>Check-In</span>
                   </button>
                 </form>
                 {{end}}
@@ -113,7 +120,10 @@
 
   <div class="overflow-hidden rounded-lg border border-[#E7E7E7] bg-[#FFFFFF]">
     <div class="border-b border-[#E7E7E7] bg-[#F0F6FF] px-5 py-3">
-      <h2 class="text-sm font-bold text-[#003B95]">Pembaruan Cuaca &amp; Kondisi Jalur</h2>
+      <h2 class="inline-flex items-center gap-2 text-sm font-bold text-[#003B95]">
+        {{icon "cloud" "h-4 w-4"}}
+        <span>Pembaruan Cuaca &amp; Kondisi Jalur</span>
+      </h2>
     </div>
     <div class="divide-y divide-[#E7E7E7]">
       {{range .Trails}}

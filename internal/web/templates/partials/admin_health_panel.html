@@ -10,28 +10,28 @@
 >
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <div class="rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4">
-      <div class="text-xs font-medium text-[#595959]">Node EC2 Aktif</div>
+      <div class="flex items-center justify-between gap-2 text-xs font-medium text-[#595959]"><span>Node EC2 Aktif</span>{{icon "server" "h-4 w-4 text-[#003B95]"}}</div>
       <div class="mt-1 font-mono tabular-nums text-lg font-bold text-[#003B95]" translate="no">{{.NodeName}}</div>
     </div>
     <div class="rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4">
-      <div class="text-xs font-medium text-[#595959]">Status &amp; Latensi DB</div>
+      <div class="flex items-center justify-between gap-2 text-xs font-medium text-[#595959]"><span>Status &amp; Latensi DB</span>{{icon "activity" "h-4 w-4 text-[#006B2B]"}}</div>
       <div class="mt-1 font-mono tabular-nums text-lg font-bold {{if .DBHealthy}}text-[#006B2B]{{else}}text-[#CC0000]{{end}}" translate="no">
         {{if .DBHealthy}}OK · {{printf "%.2f" .DBLatencyMS}} ms{{else}}DEGRADED{{end}}
       </div>
     </div>
     <div class="rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4">
-      <div class="text-xs font-medium text-[#595959]">Versi MariaDB / MySQL</div>
+      <div class="flex items-center justify-between gap-2 text-xs font-medium text-[#595959]"><span>Versi MariaDB / MySQL</span>{{icon "database" "h-4 w-4 text-[#1A1A1A]"}}</div>
       <div class="mt-1 truncate font-mono text-sm font-semibold text-[#1A1A1A]" translate="no">{{.DBVersion}}</div>
     </div>
     <div class="rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4">
-      <div class="text-xs font-medium text-[#595959]">Pembaruan Terakhir</div>
+      <div class="flex items-center justify-between gap-2 text-xs font-medium text-[#595959]"><span>Pembaruan Terakhir</span>{{icon "clock" "h-4 w-4 text-[#595959]"}}</div>
       <div class="mt-1 font-mono tabular-nums text-xs font-semibold text-[#1A1A1A]" translate="no">{{.CheckedAtWIB}}</div>
     </div>
   </div>
 
   <div class="overflow-hidden rounded-lg border border-[#E7E7E7] bg-[#FFFFFF]">
     <div class="border-b border-[#E7E7E7] bg-[#F0F6FF] px-5 py-3">
-      <h2 class="text-sm font-bold text-[#003B95]">Statistik Pool Koneksi Database (<code class="font-mono" translate="no">sql.DBStats</code>)</h2>
+      <h2 class="inline-flex items-center gap-2 text-sm font-bold text-[#003B95]">{{icon "database" "h-4 w-4"}}<span>Statistik Pool Koneksi Database (<code class="font-mono" translate="no">sql.DBStats</code>)</span></h2>
     </div>
     <dl class="grid grid-cols-2 gap-4 p-5 text-sm sm:grid-cols-4">
       <div>

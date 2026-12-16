@@ -75,6 +75,8 @@ func TestAllRoutesComplyWithDesignGuideAndAntiSlopFloor(t *testing.T) {
 			`href="#main-content"`,
 			`<main id="main-content"`,
 			`<h1`,
+			`<svg`,
+			`aria-hidden="true"`,
 			`Plus Jakarta Sans`,
 			`Inter`,
 			`#003B95`,

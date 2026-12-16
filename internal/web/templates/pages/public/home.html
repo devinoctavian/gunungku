@@ -28,32 +28,39 @@
     >
       <div class="rounded bg-[#FFFFFF] px-3.5 py-2">
         <label for="filter-trail" class="block text-[11px] font-semibold text-[#595959]">Jalur Pendakian</label>
-        <select
-          id="filter-trail"
-          name="trail"
-          class="min-h-[44px] w-full bg-[#FFFFFF] text-sm font-semibold text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
-        >
-          <option value="">Semua Jalur ({{len .Board.AllTrails}})</option>
-          {{range .Board.AllTrails}}
-          <option value="{{.Slug}}" {{if eq $.Board.SelectedTrail .Slug}}selected{{end}}>{{.Name}}</option>
-          {{end}}
-        </select>
+        <div class="flex items-center gap-2">
+          {{icon "map-pin" "h-4 w-4 text-[#003B95]"}}
+          <select
+            id="filter-trail"
+            name="trail"
+            class="min-h-[44px] w-full bg-[#FFFFFF] text-sm font-semibold text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
+          >
+            <option value="">Semua Jalur ({{len .Board.AllTrails}})</option>
+            {{range .Board.AllTrails}}
+            <option value="{{.Slug}}" {{if eq $.Board.SelectedTrail .Slug}}selected{{end}}>{{.Name}}</option>
+            {{end}}
+          </select>
+        </div>
       </div>
 
       <div class="rounded bg-[#FFFFFF] px-3.5 py-2">
         <label for="filter-days" class="block text-[11px] font-semibold text-[#595959]">Rentang Jadwal</label>
-        <select
-          id="filter-days"
-          name="days"
-          class="min-h-[44px] w-full bg-[#FFFFFF] text-sm font-semibold text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
-        >
-          <option value="14" {{if eq .Board.SelectedDays 14}}selected{{end}}>14 Hari ke Depan</option>
-          <option value="7" {{if eq .Board.SelectedDays 7}}selected{{end}}>7 Hari ke Depan</option>
-        </select>
+        <div class="flex items-center gap-2">
+          {{icon "calendar" "h-4 w-4 text-[#003B95]"}}
+          <select
+            id="filter-days"
+            name="days"
+            class="min-h-[44px] w-full bg-[#FFFFFF] text-sm font-semibold text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
+          >
+            <option value="14" {{if eq .Board.SelectedDays 14}}selected{{end}}>14 Hari ke Depan</option>
+            <option value="7" {{if eq .Board.SelectedDays 7}}selected{{end}}>7 Hari ke Depan</option>
+          </select>
+        </div>
       </div>
 
-      <button type="submit" class="min-h-[48px] rounded bg-[#006CE4] px-6 py-2.5 text-base font-bold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A1A1A]">
-        Terapkan
+      <button type="submit" class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded bg-[#006CE4] px-6 py-2.5 text-base font-bold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A1A1A]">
+        {{icon "search" "h-4 w-4"}}
+        <span>Terapkan</span>
       </button>
     </form>
   </div>
@@ -61,7 +68,10 @@
   <div class="flex flex-wrap items-center justify-between gap-3">
     <form id="lookup-simaksi" method="get" action="/simaksi/lookup" class="flex flex-1 flex-wrap items-end gap-3 rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-3.5 sm:p-4">
       <div class="min-w-[220px] flex-1 space-y-1">
-        <label for="simaksi-code-input" class="block text-xs font-semibold text-[#1A1A1A]">Verifikasi Cepat e-Simaksi</label>
+        <label for="simaksi-code-input" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1A1A1A]">
+          {{icon "qr-code" "h-4 w-4 text-[#003B95]"}}
+          <span>Verifikasi Cepat e-Simaksi</span>
+        </label>
         <input
           id="simaksi-code-input"
           name="code"
@@ -72,8 +82,9 @@
           class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3.5 py-2 font-mono text-sm text-[#1A1A1A] placeholder:font-sans placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
         >
       </div>
-      <button type="submit" class="min-h-[44px] rounded border border-[#006CE4] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#006CE4] hover:bg-[#F0F6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
-        Cek e-Simaksi
+      <button type="submit" class="inline-flex min-h-[44px] items-center gap-1.5 rounded border border-[#006CE4] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#006CE4] hover:bg-[#F0F6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
+        {{icon "search" "h-4 w-4"}}
+        <span>Cek e-Simaksi</span>
       </button>
     </form>
 

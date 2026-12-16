@@ -13,33 +13,45 @@
 
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <div class="rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4">
-      <div class="text-xs font-medium text-[#595959]">Total Booking Aktif/Selesai</div>
+      <div class="flex items-center justify-between gap-2 text-xs font-medium text-[#595959]">
+        <span>Total Booking Aktif/Selesai</span>
+        {{icon "ticket" "h-4 w-4 text-[#003B95]"}}
+      </div>
       <div class="mt-1 font-mono tabular-nums text-2xl font-bold text-[#003B95]" translate="no">{{.TotalBookings}}</div>
     </div>
     <div class="rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4">
-      <div class="text-xs font-medium text-[#595959]">Total Pendaki Terdaftar</div>
+      <div class="flex items-center justify-between gap-2 text-xs font-medium text-[#595959]">
+        <span>Total Pendaki Terdaftar</span>
+        {{icon "users" "h-4 w-4 text-[#1A1A1A]"}}
+      </div>
       <div class="mt-1 font-mono tabular-nums text-2xl font-bold text-[#1A1A1A]" translate="no">{{.TotalHikers}} org</div>
     </div>
     <div class="rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4">
-      <div class="text-xs font-medium text-[#595959]">Retribusi Terverifikasi (PAID)</div>
+      <div class="flex items-center justify-between gap-2 text-xs font-medium text-[#595959]">
+        <span>Retribusi Terverifikasi (PAID)</span>
+        {{icon "check-circle" "h-4 w-4 text-[#006B2B]"}}
+      </div>
       <div class="mt-1 font-mono tabular-nums text-2xl font-bold text-[#006B2B]" translate="no">Rp {{formatIDR .TotalPaidIDR}}</div>
     </div>
     <div class="rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4">
-      <div class="text-xs font-medium text-[#595959]">Menunggu Check-In (UNPAID)</div>
+      <div class="flex items-center justify-between gap-2 text-xs font-medium text-[#595959]">
+        <span>Menunggu Check-In (UNPAID)</span>
+        {{icon "clock" "h-4 w-4 text-[#9A5500]"}}
+      </div>
       <div class="mt-1 font-mono tabular-nums text-2xl font-bold text-[#9A5500]" translate="no">Rp {{formatIDR .TotalUnpaidIDR}}</div>
     </div>
   </div>
 
   <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
     <div class="rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4 space-y-3 sm:p-5">
-      <h2 class="text-sm font-bold text-[#003B95]">Tren Kunjungan Harian per Trail (14 Hari)</h2>
+      <h2 class="inline-flex items-center gap-2 text-sm font-bold text-[#003B95]">{{icon "chart" "h-4 w-4"}}<span>Tren Kunjungan Harian per Trail (14 Hari)</span></h2>
       <div class="relative h-64">
         <canvas id="visits-chart" aria-label="Grafik tren kunjungan harian per jalur" role="img"></canvas>
       </div>
     </div>
 
     <div class="rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4 space-y-3 sm:p-5">
-      <h2 class="text-sm font-bold text-[#003B95]">Rekap Retribusi PNBP per Trail</h2>
+      <h2 class="inline-flex items-center gap-2 text-sm font-bold text-[#003B95]">{{icon "wallet" "h-4 w-4"}}<span>Rekap Retribusi PNBP per Trail</span></h2>
       <div class="relative h-64">
         <canvas id="retribution-chart" aria-label="Grafik rekap retribusi PAID dan UNPAID per jalur" role="img"></canvas>
       </div>
@@ -48,7 +60,7 @@
 
   <div class="overflow-hidden rounded-lg border border-[#E7E7E7] bg-[#FFFFFF]">
     <div class="border-b border-[#E7E7E7] bg-[#F0F6FF] px-5 py-3">
-      <h2 class="text-sm font-bold text-[#003B95]">Tabel Ringkasan per Trail</h2>
+      <h2 class="inline-flex items-center gap-2 text-sm font-bold text-[#003B95]">{{icon "chart" "h-4 w-4"}}<span>Tabel Ringkasan per Trail</span></h2>
     </div>
     <div class="overflow-x-auto">
       <table class="w-full border-collapse text-left text-sm">

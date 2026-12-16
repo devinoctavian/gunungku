@@ -17,7 +17,7 @@
 
   <form method="post" action="/register" class="space-y-4 rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4 sm:p-6">
     <div class="space-y-1.5">
-      <label for="reg-name" class="block text-sm font-semibold text-[#1A1A1A]">Nama Lengkap</label>
+      <label for="reg-name" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1A1A1A]">{{icon "user" "h-4 w-4 text-[#595959]"}}<span>Nama Lengkap</span></label>
       <input
         id="reg-name"
         name="full_name"
@@ -31,7 +31,7 @@
     </div>
 
     <div class="space-y-1.5">
-      <label for="reg-email" class="block text-sm font-semibold text-[#1A1A1A]">Email</label>
+      <label for="reg-email" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1A1A1A]">{{icon "mail" "h-4 w-4 text-[#595959]"}}<span>Email</span></label>
       <input
         id="reg-email"
         name="email"
@@ -47,7 +47,7 @@
     </div>
 
     <div class="space-y-1.5">
-      <label for="reg-phone" class="block text-sm font-semibold text-[#1A1A1A]">Nomor Telepon / WhatsApp</label>
+      <label for="reg-phone" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1A1A1A]">{{icon "phone" "h-4 w-4 text-[#595959]"}}<span>Nomor Telepon / WhatsApp</span></label>
       <input
         id="reg-phone"
         name="phone"
@@ -62,7 +62,7 @@
     </div>
 
     <div class="space-y-1.5">
-      <label for="reg-password" class="block text-sm font-semibold text-[#1A1A1A]">Kata Sandi (min. 8 karakter)</label>
+      <label for="reg-password" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1A1A1A]">{{icon "lock" "h-4 w-4 text-[#595959]"}}<span>Kata Sandi (min. 8 karakter)</span></label>
       <input
         id="reg-password"
         name="password"
@@ -75,8 +75,9 @@
       >
     </div>
 
-    <button type="submit" class="min-h-[44px] w-full rounded bg-[#006CE4] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4] focus-visible:ring-offset-2">
-      Buat Akun Pendaki
+    <button type="submit" class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded bg-[#006CE4] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4] focus-visible:ring-offset-2">
+      {{icon "user-plus" "h-4 w-4"}}
+      <span>Buat Akun Pendaki</span>
     </button>
   </form>
 

@@ -7,24 +7,45 @@
         <div class="space-y-3 p-4 sm:p-5">
           <div class="flex flex-wrap items-center gap-2">
             <h2 class="text-lg font-bold text-[#003B95]">{{.Name}}</h2>
-            <span class="inline-flex items-center rounded bg-[#F0F6FF] px-2 py-0.5 font-mono tabular-nums text-xs font-semibold text-[#003B95]" translate="no">{{.ElevationM}} mdpl</span>
+            <span class="inline-flex items-center gap-1 rounded bg-[#F0F6FF] px-2 py-0.5 font-mono tabular-nums text-xs font-semibold text-[#003B95]" translate="no">
+              {{icon "mountain" "h-3.5 w-3.5"}}
+              <span>{{.ElevationM}} mdpl</span>
+            </span>
           </div>
 
           <div class="flex flex-wrap items-center gap-2" translate="no">
             {{if eq .Status "OPEN"}}
-            <span class="inline-flex items-center rounded-full bg-[#EBF8F0] px-2.5 py-1 text-xs font-semibold text-[#006B2B]">OPEN</span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-[#EBF8F0] px-2.5 py-1 text-xs font-semibold text-[#006B2B]">
+              {{icon "check-circle" "h-3.5 w-3.5"}}
+              <span>OPEN</span>
+            </span>
             {{else}}
-            <span class="inline-flex items-center rounded-full bg-[#FFF0F0] px-2.5 py-1 text-xs font-semibold text-[#CC0000]">CLOSED</span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-[#FFF0F0] px-2.5 py-1 text-xs font-semibold text-[#CC0000]">
+              {{icon "x-circle" "h-3.5 w-3.5"}}
+              <span>CLOSED</span>
+            </span>
             {{end}}
 
             {{if eq .WeatherCondition "CERAH"}}
-            <span class="inline-flex items-center rounded-full bg-[#EBF8F0] px-2.5 py-1 text-xs font-semibold text-[#006B2B]">CERAH</span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-[#EBF8F0] px-2.5 py-1 text-xs font-semibold text-[#006B2B]">
+              {{icon "sun" "h-3.5 w-3.5"}}
+              <span>CERAH</span>
+            </span>
             {{else if eq .WeatherCondition "BERKABUT"}}
-            <span class="inline-flex items-center rounded-full bg-[#FFF8E6] px-2.5 py-1 text-xs font-semibold text-[#9A5500]">BERKABUT</span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-[#FFF8E6] px-2.5 py-1 text-xs font-semibold text-[#9A5500]">
+              {{icon "cloud" "h-3.5 w-3.5"}}
+              <span>BERKABUT</span>
+            </span>
             {{else if eq .WeatherCondition "HUJAN"}}
-            <span class="inline-flex items-center rounded-full bg-[#F0F6FF] px-2.5 py-1 text-xs font-semibold text-[#003B95]">HUJAN</span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-[#F0F6FF] px-2.5 py-1 text-xs font-semibold text-[#003B95]">
+              {{icon "cloud-rain" "h-3.5 w-3.5"}}
+              <span>HUJAN</span>
+            </span>
             {{else}}
-            <span class="inline-flex items-center rounded-full bg-[#FFF0F0] px-2.5 py-1 text-xs font-semibold text-[#CC0000]">{{.WeatherCondition}}</span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-[#FFF0F0] px-2.5 py-1 text-xs font-semibold text-[#CC0000]">
+              {{icon "alert-triangle" "h-3.5 w-3.5"}}
+              <span>{{.WeatherCondition}}</span>
+            </span>
             {{end}}
           </div>
 
@@ -42,11 +63,13 @@
 
           {{if and (eq .Status "OPEN") .NextAvailableDate}}
           <div class="space-y-2 md:w-full">
-            <div class="font-mono tabular-nums text-xs font-semibold text-[#006B2B]">
-              {{.TotalRemaining}} slot tersedia (mulai {{.NextAvailableDate}})
+            <div class="inline-flex items-center gap-1 font-mono tabular-nums text-xs font-semibold text-[#006B2B] md:justify-end">
+              {{icon "check" "h-3.5 w-3.5"}}
+              <span>{{.TotalRemaining}} slot tersedia (mulai {{.NextAvailableDate}})</span>
             </div>
-            <a href="/bookings/new?trail={{.Slug}}&amp;date={{.NextAvailableDate}}" class="inline-flex min-h-[44px] w-full items-center justify-center rounded bg-[#006CE4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4] focus-visible:ring-offset-2">
-              Pesan Jalur
+            <a href="/bookings/new?trail={{.Slug}}&amp;date={{.NextAvailableDate}}" class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded bg-[#006CE4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4] focus-visible:ring-offset-2">
+              <span>Pesan Jalur</span>
+              {{icon "arrow-right" "h-4 w-4"}}
             </a>
           </div>
           {{else if eq .Status "CLOSED"}}
