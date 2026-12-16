@@ -14,5 +14,5 @@ Dokumen ini khusus memuat aturan berbasis judgement untuk tahap review yang tida
 
 ## UI & A11y Craft
 
-- Pertahankan konsistensi visual *Alpine Cartographic Operations* sesuai `PRODUCT.md`, `DESIGN.md`, serta `.agents/skills/impeccable/reference/craft-floor.md` (dan `mode-operate.md` untuk permukaan `/ranger*` dan `/admin*`).
+- Pertahankan konsistensi visual Booking.com / Trip.com OTA (*High-Trust Blue OTA Architecture*) sesuai `PRODUCT.md`, `DESIGN.md`, serta `.agents/skills/impeccable/reference/craft-floor.md` (dan `mode-operate.md` untuk permukaan `/ranger*` dan `/admin*`).
 - Hindari nested bordered card di dalam card utama dan pastikan setiap aksi destruktif (seperti pembatalan booking atau penutupan jalur darurat) memiliki dialog konfirmasi eksplisit.

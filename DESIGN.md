@@ -1,80 +1,73 @@
 ---
 name: GunungKu
-description: Alpine Cartographic Operations — daylight-first National Park Simaksi & SAR control surfaces.
+description: High-Trust Blue OTA Architecture (Booking.com / Trip.com) for National Park Simaksi & SAR control surfaces.
 colors:
-  ground: "#F6F7F4"
+  brand-navy: "#003B95"
+  deep-navy: "#00224F"
+  action-blue: "#006CE4"
+  action-blue-hover: "#0057B8"
+  accent-yellow: "#FFB700"
+  soft-blue-tint: "#F0F6FF"
+  ground: "#F5F7FA"
   surface: "#FFFFFF"
-  subtle: "#ECEFE8"
-  border: "#D8DFD4"
-  border-control: "#829088"
-  ink: "#141A17"
-  ink-muted: "#47544D"
-  pine: "#1B4D3E"
-  pine-hover: "#143B2F"
-  state-open: "#15803D"
-  state-open-bg: "#ECFDF3"
-  state-climbing: "#1D4ED8"
-  state-climbing-bg: "#EFF6FF"
-  state-warn: "#B45309"
-  state-warn-bg: "#FFFBEB"
-  state-alert: "#B91C1C"
-  state-alert-bg: "#FEF2F2"
+  border: "#E7E7E7"
+  border-control: "#868686"
+  ink: "#1A1A1A"
+  ink-muted: "#595959"
+  state-open: "#006B2B"
+  state-open-bg: "#EBF8F0"
+  state-climbing: "#003B95"
+  state-climbing-bg: "#F0F6FF"
+  state-warn: "#9A5500"
+  state-warn-bg: "#FFF8E6"
+  state-alert: "#CC0000"
+  state-alert-bg: "#FFF0F0"
 typography:
   sans: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif'
   mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace'
   display-tracking: "-0.025em"
 ---
 
-# Design System — GunungKu (*Alpine Cartographic Operations*)
+# Design System: GunungKu (Booking.com / Trip.com OTA Architecture)
 
 ## Visual World
 
-Dial: `ENERGY 1 / RHYTHM 2 / MOTION 1`
+Dial: `ENERGY 2 / RHYTHM 2 / MOTION 1`
 
-Inspired by National Park topographic map boards, high-legibility trail signage, and mountain SAR command centers. Surfaces are **daylight-first** (`#F6F7F4` mineral canvas) so pages remain crisp both on outdoor basecamp devices under sunlight and on classroom/demo projectors.
+Mengadopsi arsitektur OTA berkepercayaan tinggi ala **Booking.com** dan **Trip.com** untuk manajemen kuota pendakian dan operasi SAR Taman Nasional: kepadatan data tinggi, hierarki harga PNBP & ketersediaan kuota yang tegas, serta kejelasan operasional di perangkat seluler maupun desktop.
 
-## Color System & Contrast Rules
+## Color System & Contrast Rules (WCAG 2.1 AA Verified)
 
-- **Ground & Elevation:** Mineral canvas `#F6F7F4`, elevated surface `#FFFFFF`, subtle control/header tint `#ECEFE8`, structural 1px hairline border `#D8DFD4`, and control border `#829088` (`3.34:1` non-text contrast on `#FFFFFF`, WCAG 1.4.11). Declare elevation once per container (1px hairline border OR soft offset shadow, never both).
-- **Ink:** Primary volcanic slate `#141A17` and secondary `#47544D`. Maintain body contrast `>= 4.5:1` and large text `>= 3:1`. On colored status badges/banners, tint secondary text from that surface's hue—never neutral gray.
-- **Primary Brand:** Deep Pine Forest `#1B4D3E` (hover `#143B2F`) for primary CTAs, active navigation indicators, and **e-Simaksi** authority headers.
-- **Semantic State Signals (Data & Status Only — Never Decoration):**
-  - `OPEN` / `PAID` / `COMPLETED` / Healthy: `#15803D` on `#ECFDF3`
-  - `CLIMBING` / Active Transit: `#1D4ED8` on `#EFF6FF`
-  - `BERKABUT` / `UNPAID` / Date Mismatch Warning: `#B45309` on `#FFFBEB`
-  - `OVERDUE` / `CLOSED` / `BADAI` / Evacuation Alert: `#B91C1C` on `#FEF2F2`
+- **Brand & Navigation Chrome:** Deep Navy `#003B95` (`#FFFFFF` pada `#003B95` = `10.20:1`) untuk header dan hero band; Deeper Navy `#00224F` (`15.65:1`) untuk pill node aktif dan footer; soft tint `#F0F6FF` (`#003B95` pada `#F0F6FF` = `9.39:1`) untuk highlight ringkasan & menu aktif.
+- **Interactive Primary:** Action Blue `#006CE4` (teks putih `4.92:1`), hover `#0057B8` (`6.87:1`).
+- **Signature Accent Frame:** Booking Yellow `#FFB700` untuk bingkai floating search bar (`#1A1A1A` pada `#FFB700` = `9.97:1`; dilarang menaruh teks putih di atas kuning).
+- **Ground & Elevation:** Ground `#F5F7FA`, elevated card `#FFFFFF`, structural hairline `#E7E7E7`, dan control border `#868686` (`3.64:1` WCAG 1.4.11 pada `#FFFFFF`). Satu layer elevasi per kartu (`border border-[#E7E7E7]`, dengan `shadow-md` khusus pada floating search bar).
+- **Ink:** Primary `#1A1A1A` (`17.40:1`) dan secondary `#595959` (`7.00:1`).
+- **Semantic State Signals (Data & Status Only):**
+  - `OPEN` / `PAID` / `COMPLETED` / Healthy: `#006B2B` pada `#EBF8F0` (`6.12:1`) atau `#008234` pada `#FFFFFF` (`4.95:1`)
+  - `CLIMBING` / Active Transit: `#003B95` pada `#F0F6FF` (`9.39:1`)
+  - `BERKABUT` / `UNPAID` / Date Mismatch Warning: `#9A5500` pada `#FFF8E6` (`5.40:1`)
+  - `OVERDUE` / `CLOSED` / `BADAI` / Evacuation Alert: `#CC0000` pada `#FFF0F0` (`5.32:1`)
 
 ## Typography & Data Hierarchy
 
-- **UI & Headings (`Plus Jakarta Sans`):** Clear Indonesian copy legibility, display headings with `-0.025em` tracking and balanced wrapping, body measure `65–75ch`.
-- **Operational Monospace (`JetBrains Mono` with `font-variant-numeric: tabular-nums`):** Strictly reserved for precision fields—booking codes (`GNK-...`), NIK, elevations (`mdpl`), quota fractions (`14/50`), WIB timestamps, and EC2/DB telemetry (`Web-2 · DB 1.8ms`).
+- **UI & Headings (`Plus Jakarta Sans`):** Keterbacaan copy Bahasa Indonesia yang tegas, heading fluida `.heading-display` (`clamp(1.375rem, 1.1rem + 1.2vw, 2rem)`), body padat `14px`.
+- **Operational Monospace (`JetBrains Mono` dengan `font-variant-numeric: tabular-nums`):** Khusus untuk kode booking (`GNK-...`), NIK, elevasi (`mdpl`), kuota (`14/50`), tarif PNBP, timestamp WIB, dan telemetri node EC2 (`Web-2 · DB 1.8ms`).
 
 ## Surface Modes
 
 ### 1. Public & Hiker Surface (`Persuade + Clarity`)
-- **Above the Fold:** Opens directly with the live **Trail** Status & **Daily Quota** board (status `OPEN`/`CLOSED`, weather, remaining slots, direct **Booking** trigger)—no cliché SaaS hero with 3 identical icon cards.
-- **Booking Flow:** Single-column structured form with dynamic 1–10 **Booking Member** rows, unique identity validation, and a live **Retribution** breakdown summary.
-- **e-Simaksi Document:** Official printable permit layout (`@media print` clean) featuring the server-rendered SVG QR code, full **Booking Member** roster, and current climbing status.
+- **Navy Hero + Floating Yellow Search Bar:** Band navy `#003B95` ringkas dengan floating search bar berbingkai `#FFB700` (`-mt-12`) berisi segmen pilih jalur, rentang hari, dan tombol `#006CE4` `"Cari Kuota"`, diikuti strip verifikasi e-Simaksi.
+- **Horizontal Split Trail Cards (Opsi A — Zero Asset):** Kiri menampilkan nama jalur `#003B95`, metadata elevasi, status `OPEN`/`CLOSED`, dan cuaca; kanan menampilkan tarif PNBP bold + total slot tersedia + CTA `#006CE4` `"Pesan Jalur"`; footer kartu menampilkan matriks kalender 7/14 hari.
+- **2-Column Sticky Checkout:** Stepper 3 langkah, form 1-10 anggota di kolom kiri, dan kartu **Ringkasan Pendaftaran & PNBP** sticky di kolom kanan.
+- **e-Simaksi Boarding Pass:** Header konfirmasi navy `#003B95` dengan QR SVG, detail itinerary, dan mode `@media print` bersih.
 
-### 2. Ranger SAR Board & Admin Balai Surface (`Operate`)
-- **Shell:** Clean desktop side-rail navigation (collapsing cleanly on `390px` mobile) and wide work area with inline table filters.
-- **Live SAR Board:** HTMX polling partial (`aria-live="polite"`) displaying active `CLIMBING` teams, pinning **Overdue** teams and `CLOSED`-trail evacuation warnings at the top.
-- **Signature Moves:**
-  1. *Checkpoint Progress Strip* inline on each active **Booking** row showing ordered **Checkpoint** nodes up to the latest **Checkpoint Log** without hiding actions inside modals.
-  2. *AWS Node Telemetry Pill* (`NODE_NAME` + DB ping latency) persistently rendered in the shell header/footer as real operational telemetry.
+### 2. Ranger SAR Board & Admin Extranet (`Operate`)
+- **Extranet Shell:** Sidebar operasional putih (`#FFFFFF`, `border-[#E7E7E7]`, item aktif `#F0F6FF`/`#003B95`) di desktop dan collapsible wrap bar di mobile.
+- **Live SAR Board:** Polling HTMX 10 detik dengan tombol jeda, `Checkpoint Progress Strip`, serta pinning tim `Overdue` dan evakuasi `CLOSED`.
 
-## Interaction, HTMX & Accessibility Floor
+## Anti-Slop & Accessibility Guardrails
 
-- Interactive elements must use semantic `<button>` (actions) and `<a>` (navigation) with visible `focus-visible:ring-2 focus-visible:ring-[#1B4D3E]` rings; never `outline-none` without replacement.
-- Field actions for **Ranger** (**Check-In**, **Checkpoint Log**, **Check-Out**) require comfortable touch targets (`>= 40px` height) and inline execution—no modal dialogs for routine operations.
-- Form inputs require explicit clickable `<label for>`, `autocomplete`, appropriate `type`/`inputmode`, `spellcheck="false"` on booking codes/NIK/emails, and inline field errors.
-- Decorative SVGs require `aria-hidden="true"`; icon-only controls require `aria-label`. Respect `prefers-reduced-motion`.
-
-## Anti-Slop Banlist (Strictly Enforced)
-
-1. No default Inter/Roboto stacks, no purple/cyan AI gradients, and no gradient text.
-2. No symmetrical 3-card icon+heading+text marketing grids and no nested cards.
-3. No ALL-CAPS eyebrow/kicker labels above headings and no decorative `01 / 02 / 03` section numbers.
-4. No one-sided accent bars (`border-l-4`) on rounded boxes; use full 1px borders, soft semantic tints, or explicit status pills.
-5. No emoji as UI icons (`🔥`, `⛰️`, `🚨`); use crisp single-weight SVGs (`stroke-width="1.75"`).
-6. No modal pop-ups for routine **Check-In**, **Checkpoint Log**, or **Check-Out** actions.
+1. Dilarang memakai karakter em dash (`—`) di teks UI, rating/review bintang palsu, atau dark-pattern kelangkaan fiktif (*"X orang sedang melihat"*).
+2. Minimal tinggi target sentuh `44px` (`min-h-[44px]`), `cursor: pointer` di base layer CSS, border input/select `#868686`, dan `focus-visible:ring-2 focus-visible:ring-[#006CE4]`.
+3. Tidak ada one-sided accent bar (`border-l-4`), tidak ada nested bordered cards, tidak ada emoji sebagai ikon UI, dan tidak ada modal untuk aksi posko rutin.

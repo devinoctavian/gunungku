@@ -43,4 +43,4 @@ A single-binary Go monolith with zero Node.js, Nginx, or Redis overhead: InnoDB 
 
 ## Brand Commitments
 
-Authoritative, calm, operational National Park precision — direct Indonesian UX copy, high outdoor readability, zero marketing hype, and zero generic SaaS/AI slop.
+Authoritative, high-trust operational National Park OTA precision (inspired by Booking.com/Trip.com information clarity) with direct Indonesian UX copy, high daylight readability, zero fake urgency/reviews, and zero generic AI slop.
