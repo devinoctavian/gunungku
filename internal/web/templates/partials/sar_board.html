@@ -4,6 +4,7 @@
   hx-get="/ranger/partials/sar-board?trail={{.SelectedTrail}}{{if .OverdueOnly}}&amp;overdue=1{{end}}"
   hx-trigger="every 10s"
   hx-swap="outerHTML"
+  hx-indicator="#sar-loading"
   aria-live="polite"
   class="space-y-4"
 >
@@ -30,7 +31,7 @@
       <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
     </svg>
     <div>
-      <span class="font-bold" translate="no">PERINGATAN EVAKUASI</span> — Jalur ditutup darurat (<code class="font-mono font-semibold" translate="no">CLOSED</code>) saat masih ada tim aktif:
+      <span class="font-bold" translate="no">PERINGATAN EVAKUASI</span>: Jalur ditutup darurat (<code class="font-mono font-semibold" translate="no">CLOSED</code>) saat masih ada tim aktif:
       <span class="font-semibold">{{range $i, $t := .EvacuationTrails}}{{if $i}}, {{end}}{{$t}}{{end}}</span>.
       Pencatatan Checkpoint Log dan Check-Out tetap dibuka untuk evakuasi.
     </div>
@@ -89,7 +90,7 @@
           <ol class="flex flex-wrap items-center gap-2">
             {{range $i, $step := .Progress}}
             <li class="inline-flex items-center gap-1.5">
-              {{if $i}}<span class="text-xs text-[#D8DFD4]" aria-hidden="true">—</span>{{end}}
+              {{if $i}}<span class="text-xs text-[#7A8880]" aria-hidden="true">/</span>{{end}}
               {{if eq $step.State "current"}}
               <span class="inline-flex items-center gap-1.5 rounded-full border border-[#1B4D3E] bg-[#1B4D3E] px-2.5 py-1 text-xs font-semibold text-white">
                 <span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>
@@ -111,12 +112,12 @@
         {{end}}
 
         <div class="flex flex-wrap items-center justify-end gap-2 border-t border-[#D8DFD4] pt-3">
-          <a href="/simaksi/{{.BookingCode}}" class="rounded-lg border border-[#D8DFD4] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <a href="/simaksi/{{.BookingCode}}" class="inline-flex min-h-[44px] items-center rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
             Detail &amp; Log Pos
           </a>
           <form method="post" action="/ranger/bookings/{{.BookingCode}}/check-out">
             <input type="hidden" name="return_to" value="/ranger/sar">
-            <button type="submit" class="min-h-[40px] rounded-lg bg-[#1B4D3E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            <button type="submit" class="min-h-[44px] rounded-lg bg-[#1B4D3E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
               Check-Out Selesai
             </button>
           </form>

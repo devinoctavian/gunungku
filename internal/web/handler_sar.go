@@ -229,7 +229,7 @@ func (a *App) loadSARBoardData(ctx context.Context, trailFilter string, overdueO
 			})
 		}
 
-		checkedInLabel := "—"
+		checkedInLabel := "-"
 		if rb.checkedInAt != nil {
 			checkedInLabel = rb.checkedInAt.In(loc).Format("02 Jan 15:04 WIB")
 		}

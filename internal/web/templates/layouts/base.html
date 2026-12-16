@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#F6F7F4">
-  <title>{{if .Title}}{{.Title}} — {{end}}GunungKu · Smart Simaksi &amp; SAR Tracker</title>
+  <title>{{if .Title}}{{.Title}} | {{end}}GunungKu · Smart Simaksi &amp; SAR Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,16 +16,6 @@
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-          },
-          colors: {
-            ground: '#F6F7F4',
-            surface: '#FFFFFF',
-            subtle: '#ECEFE8',
-            hairline: '#D8DFD4',
-            ink: '#141A17',
-            'ink-muted': '#47544D',
-            pine: '#1B4D3E',
-            'pine-hover': '#143B2F',
           }
         }
       }
@@ -39,7 +29,27 @@
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     }
     a, button, summary, [role="button"] { touch-action: manipulation; }
+    a[href], button:not(:disabled), summary, select:not(:disabled), label[for], input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
+      cursor: pointer;
+    }
+    button:disabled, input:disabled, select:disabled, [aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+    .heading-display {
+      font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem);
+      line-height: 1.2;
+    }
+    .htmx-indicator { display: none; }
+    .htmx-request .htmx-indicator,
+    .htmx-request.htmx-indicator { display: inline-flex; }
+    @media (prefers-reduced-motion: no-preference) {
+      button:not(:disabled):active,
+      a[href]:active {
+        transform: translateY(0.5px);
+      }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -58,43 +68,41 @@
     Langsung ke konten utama
   </a>
 
-  <header class="border-b border-[#D8DFD4] bg-[#FFFFFF]">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-      <div class="flex items-center gap-3">
-        <a href="/" class="inline-flex items-center gap-2.5 rounded-lg text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
-          <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1B4D3E] text-white" aria-hidden="true">
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 19L9.5 7l4.5 7 3-4 4 9H3z"/>
-            </svg>
-          </span>
-          <span class="flex min-w-0 flex-col">
-            <span class="truncate text-base font-bold tracking-[-0.02em] leading-tight" translate="no">GunungKu</span>
-            <span class="truncate text-xs text-[#47544D] leading-tight">Balai Taman Nasional · Smart Simaksi &amp; SAR</span>
-          </span>
-        </a>
-      </div>
+  <header class="border-t-[3px] border-t-[#1B4D3E] border-b border-b-[#D8DFD4] bg-[#FFFFFF]">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <a href="/" class="inline-flex min-h-[44px] min-w-0 items-center gap-2.5 rounded-lg text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1B4D3E] text-white" aria-hidden="true">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 19L9.5 7l4.5 7 3-4 4 9H3z"/>
+          </svg>
+        </span>
+        <span class="flex min-w-0 flex-col">
+          <span class="truncate text-base font-bold tracking-[-0.02em] leading-tight" translate="no">GunungKu</span>
+          <span class="hidden truncate text-xs text-[#47544D] leading-tight sm:block">Balai Taman Nasional · Smart Simaksi &amp; SAR</span>
+        </span>
+      </a>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <nav aria-label="Navigasi utama" class="flex flex-wrap items-center gap-1.5">
-          <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+      <div class="hidden md:flex md:items-center md:gap-2.5">
+        <nav aria-label="Navigasi utama" class="flex items-center gap-1.5">
+          <a href="/" class="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
             Status Jalur
           </a>
           {{if .User}}
             {{if hasRole .User "HIKER" "RANGER" "ADMIN"}}
-            <a href="/hiker" class="rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/hiker"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            <a href="/hiker" class="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/hiker"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
               Portal Hiker
             </a>
             {{end}}
             {{if hasRole .User "RANGER" "ADMIN"}}
-            <a href="/ranger" class="rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/ranger"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            <a href="/ranger" class="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/ranger"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
               Posko Ranger
             </a>
-            <a href="/ranger/sar" class="rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/ranger/sar"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            <a href="/ranger/sar" class="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/ranger/sar"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
               SAR Board
             </a>
             {{end}}
             {{if hasRole .User "ADMIN"}}
-            <a href="/admin" class="rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/admin"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            <a href="/admin" class="inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/admin"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
               Admin Balai
             </a>
             {{end}}
@@ -112,22 +120,91 @@
 
         {{if .User}}
         <div class="flex items-center gap-2 border-l border-[#D8DFD4] pl-2.5">
-          <span class="hidden text-xs text-[#47544D] sm:inline">
+          <span class="hidden text-xs text-[#47544D] lg:inline">
             <span class="font-semibold text-[#141A17]">{{.User.FullName}}</span>
             <span class="font-mono text-[11px]" translate="no">({{.User.Role}})</span>
           </span>
           <form method="post" action="/logout">
-            <button type="submit" class="rounded-lg border border-[#D8DFD4] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            <button type="submit" class="inline-flex min-h-[44px] items-center rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
               Keluar
             </button>
           </form>
         </div>
         {{else}}
-        <div class="flex items-center gap-1.5 border-l border-[#D8DFD4] pl-2.5">
-          <a href="/login" class="rounded-lg px-3 py-1.5 text-sm font-medium text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+        <div class="flex items-center gap-2 border-l border-[#D8DFD4] pl-2.5">
+          <a href="/login" class="inline-flex min-h-[44px] items-center rounded-lg px-3.5 py-2 text-sm font-medium text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
             Masuk
           </a>
-          <a href="/register" class="rounded-lg bg-[#1B4D3E] px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
+          <a href="/register" class="inline-flex min-h-[44px] items-center rounded-lg bg-[#1B4D3E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
+            Daftar Akun
+          </a>
+        </div>
+        {{end}}
+      </div>
+
+      <div class="flex items-center gap-2 md:hidden">
+        <div class="inline-flex items-center gap-1.5 rounded-full border border-[#D8DFD4] bg-[#ECEFE8] px-2.5 py-1 text-[11px] font-medium text-[#141A17]" translate="no">
+          <span class="h-2 w-2 rounded-full {{if .DBHealthy}}bg-[#15803D]{{else}}bg-[#B91C1C]{{end}}" aria-hidden="true"></span>
+          <span class="font-mono tabular-nums">{{.NodeName}}</span>
+        </div>
+        <button
+          id="mobile-nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav-panel"
+          class="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 text-sm font-semibold text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+          <span>Menu</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-nav-panel" class="hidden border-t border-[#D8DFD4] bg-[#FFFFFF] px-4 py-3 space-y-2 md:hidden">
+      <nav aria-label="Navigasi seluler" class="space-y-1">
+        <a href="/" class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          Status Jalur
+        </a>
+        {{if .User}}
+          {{if hasRole .User "HIKER" "RANGER" "ADMIN"}}
+          <a href="/hiker" class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/hiker"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            Portal Hiker
+          </a>
+          {{end}}
+          {{if hasRole .User "RANGER" "ADMIN"}}
+          <a href="/ranger" class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/ranger"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            Posko Ranger
+          </a>
+          <a href="/ranger/sar" class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/ranger/sar"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            SAR Board
+          </a>
+          {{end}}
+          {{if hasRole .User "ADMIN"}}
+          <a href="/admin" class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/admin"}}bg-[#ECEFE8] text-[#141A17]{{else}}text-[#47544D] hover:bg-[#ECEFE8] hover:text-[#141A17]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            Admin Balai
+          </a>
+          {{end}}
+        {{end}}
+      </nav>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#D8DFD4] pt-2.5 text-xs text-[#47544D]">
+        <span class="font-mono tabular-nums" translate="no">
+          {{.NodeName}} · {{if .DBHealthy}}DB {{printf "%.2f" .DBLatencyMS}} ms{{else}}DB Offline{{end}}
+        </span>
+        {{if .User}}
+        <form method="post" action="/logout">
+          <button type="submit" class="inline-flex min-h-[44px] items-center rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            Keluar ({{.User.FullName}})
+          </button>
+        </form>
+        {{else}}
+        <div class="flex items-center gap-2">
+          <a href="/login" class="inline-flex min-h-[44px] items-center rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            Masuk
+          </a>
+          <a href="/register" class="inline-flex min-h-[44px] items-center rounded-lg bg-[#1B4D3E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
             Daftar Akun
           </a>
         </div>
@@ -136,25 +213,25 @@
     </div>
   </header>
 
-  <div class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 {{if .IsOperateSurface}}flex flex-col gap-6 lg:flex-row lg:items-start{{end}}">
+  <div class="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-8 {{if .IsOperateSurface}}flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6{{end}}">
     {{if .IsOperateSurface}}
     <aside aria-label="Menu Operasional" class="no-print w-full shrink-0 lg:w-56">
-      <nav class="rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-2.5 space-y-1">
-        <a href="/ranger" class="block rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/ranger"}}bg-[#1B4D3E] text-white{{else}}text-[#141A17] hover:bg-[#ECEFE8]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+      <nav class="flex flex-wrap gap-1.5 rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-2.5 lg:block lg:space-y-1">
+        <a href="/ranger" class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/ranger"}}bg-[#1B4D3E] text-white{{else}}text-[#141A17] hover:bg-[#ECEFE8]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
           Posko Ranger
         </a>
-        <a href="/ranger/sar" class="block rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/ranger/sar"}}bg-[#1B4D3E] text-white{{else}}text-[#141A17] hover:bg-[#ECEFE8]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+        <a href="/ranger/sar" class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/ranger/sar"}}bg-[#1B4D3E] text-white{{else}}text-[#141A17] hover:bg-[#ECEFE8]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
           SAR Board Live
         </a>
         {{if hasRole .User "ADMIN"}}
-        <div class="my-1.5 border-t border-[#D8DFD4]"></div>
-        <a href="/admin" class="block rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/admin"}}bg-[#1B4D3E] text-white{{else}}text-[#141A17] hover:bg-[#ECEFE8]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+        <div class="hidden my-1.5 border-t border-[#D8DFD4] lg:block"></div>
+        <a href="/admin" class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/admin"}}bg-[#1B4D3E] text-white{{else}}text-[#141A17] hover:bg-[#ECEFE8]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
           Admin Master &amp; Kuota
         </a>
-        <a href="/admin/reports" class="block rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/admin/reports"}}bg-[#1B4D3E] text-white{{else}}text-[#141A17] hover:bg-[#ECEFE8]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+        <a href="/admin/reports" class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/admin/reports"}}bg-[#1B4D3E] text-white{{else}}text-[#141A17] hover:bg-[#ECEFE8]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
           Laporan &amp; PNBP
         </a>
-        <a href="/admin/health" class="block rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/admin/health"}}bg-[#1B4D3E] text-white{{else}}text-[#141A17] hover:bg-[#ECEFE8]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+        <a href="/admin/health" class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium {{if eq .CurrentPath "/admin/health"}}bg-[#1B4D3E] text-white{{else}}text-[#141A17] hover:bg-[#ECEFE8]{{end}} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
           System Health
         </a>
         {{end}}
@@ -163,15 +240,65 @@
     {{end}}
 
     <main id="main-content" class="min-w-0 flex-1">
+      <div id="htmx-error-banner" role="alert" aria-live="assertive" class="mb-4 hidden flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B91C1C]/40 bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#B91C1C]">
+        <span>Gagal memuat pembaruan dari server. Periksa koneksi lalu muat ulang halaman.</span>
+        <button type="button" onclick="window.location.reload()" class="inline-flex min-h-[44px] items-center rounded-lg border border-[#B91C1C]/40 bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#B91C1C] hover:bg-[#FEE2E2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]">
+          Muat Ulang
+        </button>
+      </div>
       {{block "content" .}}{{end}}
     </main>
   </div>
 
   <footer class="border-t border-[#D8DFD4] bg-[#FFFFFF]">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-[#47544D] sm:px-6">
-      <p>GunungKu — Sistem Manajemen Pendakian, Kuota Harian &amp; Keselamatan SAR (Zona Waktu WIB / Asia/Jakarta).</p>
+      <p>GunungKu: Sistem Manajemen Pendakian, Kuota Harian &amp; Keselamatan SAR (Zona Waktu WIB / Asia/Jakarta).</p>
       <p class="font-mono tabular-nums" translate="no">Node: {{.NodeName}}</p>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('mobile-nav-toggle');
+      var panel = document.getElementById('mobile-nav-panel');
+      if (toggle && panel) {
+        function closeMenu(restoreFocus) {
+          panel.classList.add('hidden');
+          toggle.setAttribute('aria-expanded', 'false');
+          if (restoreFocus) toggle.focus();
+        }
+        toggle.addEventListener('click', function () {
+          var isOpen = !panel.classList.contains('hidden');
+          if (isOpen) {
+            closeMenu(false);
+          } else {
+            panel.classList.remove('hidden');
+            toggle.setAttribute('aria-expanded', 'true');
+          }
+        });
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape' && !panel.classList.contains('hidden')) {
+            closeMenu(true);
+          }
+        });
+      }
+
+      var errBanner = document.getElementById('htmx-error-banner');
+      if (errBanner) {
+        document.body.addEventListener('htmx:responseError', function () {
+          errBanner.classList.remove('hidden');
+          errBanner.classList.add('flex');
+        });
+        document.body.addEventListener('htmx:sendError', function () {
+          errBanner.classList.remove('hidden');
+          errBanner.classList.add('flex');
+        });
+        document.body.addEventListener('htmx:afterSwap', function () {
+          errBanner.classList.add('hidden');
+          errBanner.classList.remove('flex');
+        });
+      }
+    })();
+  </script>
 </body>
 </html>{{end}}

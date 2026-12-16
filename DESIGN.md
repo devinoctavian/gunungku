@@ -6,6 +6,7 @@ colors:
   surface: "#FFFFFF"
   subtle: "#ECEFE8"
   border: "#D8DFD4"
+  border-control: "#829088"
   ink: "#141A17"
   ink-muted: "#47544D"
   pine: "#1B4D3E"
@@ -28,11 +29,13 @@ typography:
 
 ## Visual World
 
+Dial: `ENERGY 1 / RHYTHM 2 / MOTION 1`
+
 Inspired by National Park topographic map boards, high-legibility trail signage, and mountain SAR command centers. Surfaces are **daylight-first** (`#F6F7F4` mineral canvas) so pages remain crisp both on outdoor basecamp devices under sunlight and on classroom/demo projectors.
 
 ## Color System & Contrast Rules
 
-- **Ground & Elevation:** Mineral canvas `#F6F7F4`, elevated surface `#FFFFFF`, subtle control/header tint `#ECEFE8`, structural 1px hairline border `#D8DFD4`. Declare elevation once per container (1px hairline border OR soft offset shadow, never both).
+- **Ground & Elevation:** Mineral canvas `#F6F7F4`, elevated surface `#FFFFFF`, subtle control/header tint `#ECEFE8`, structural 1px hairline border `#D8DFD4`, and control border `#829088` (`3.34:1` non-text contrast on `#FFFFFF`, WCAG 1.4.11). Declare elevation once per container (1px hairline border OR soft offset shadow, never both).
 - **Ink:** Primary volcanic slate `#141A17` and secondary `#47544D`. Maintain body contrast `>= 4.5:1` and large text `>= 3:1`. On colored status badges/banners, tint secondary text from that surface's hue—never neutral gray.
 - **Primary Brand:** Deep Pine Forest `#1B4D3E` (hover `#143B2F`) for primary CTAs, active navigation indicators, and **e-Simaksi** authority headers.
 - **Semantic State Signals (Data & Status Only — Never Decoration):**

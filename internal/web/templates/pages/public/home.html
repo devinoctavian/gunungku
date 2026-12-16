@@ -1,15 +1,15 @@
 {{define "content"}}
-<section aria-labelledby="page-heading" class="space-y-6">
-  <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[#D8DFD4] pb-5">
+<section aria-labelledby="page-heading" class="space-y-5 sm:space-y-6">
+  <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[#D8DFD4] pb-4 sm:pb-5">
     <div class="max-w-2xl space-y-2">
-      <h1 id="page-heading" class="scroll-mt-8 text-2xl font-bold tracking-[-0.025em] text-[#141A17] sm:text-3xl" style="text-wrap: balance;">
+      <h1 id="page-heading" class="scroll-mt-8 heading-display font-bold tracking-[-0.025em] text-[#141A17]" style="text-wrap: balance;">
         Papan Status Jalur &amp; Kuota Harian Pendakian
       </h1>
       <p class="text-sm leading-relaxed text-[#47544D]">
         Pantau status buka/tutup jalur, cuaca lapangan terkini, dan sisa kuota harian untuk 14 hari ke depan sebelum mendaftarkan rombongan.
       </p>
     </div>
-    <div class="text-right text-xs text-[#47544D]">
+    <div class="text-left text-xs text-[#47544D] sm:text-right">
       <span class="block">Waktu server (WIB)</span>
       <span class="font-mono tabular-nums text-sm font-medium text-[#141A17]" translate="no">{{.NowFormatted}}</span>
     </div>
@@ -23,6 +23,7 @@
       hx-target="#quota-board"
       hx-swap="outerHTML"
       hx-trigger="change, submit"
+      hx-indicator="#quota-loading"
       class="flex flex-wrap items-end gap-3 rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4"
     >
       <div class="min-w-[170px] flex-1 space-y-1">
@@ -30,7 +31,7 @@
         <select
           id="filter-trail"
           name="trail"
-          class="w-full rounded-lg border border-[#D8DFD4] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+          class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
         >
           <option value="">Semua Jalur ({{len .Board.AllTrails}})</option>
           {{range .Board.AllTrails}}
@@ -44,16 +45,20 @@
         <select
           id="filter-days"
           name="days"
-          class="w-full rounded-lg border border-[#D8DFD4] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+          class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
         >
           <option value="14" {{if eq .Board.SelectedDays 14}}selected{{end}}>14 Hari ke Depan</option>
           <option value="7" {{if eq .Board.SelectedDays 7}}selected{{end}}>7 Hari ke Depan</option>
         </select>
       </div>
 
-      <button type="submit" class="rounded-lg bg-[#1B4D3E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
+      <button type="submit" class="min-h-[44px] rounded-lg bg-[#1B4D3E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
         Terapkan
       </button>
+
+      <span id="quota-loading" role="status" class="htmx-indicator items-center gap-1.5 text-xs font-medium text-[#1B4D3E]">
+        Memuat kuota...
+      </span>
     </form>
 
     <form id="lookup-simaksi" method="get" action="/simaksi/lookup" class="flex flex-wrap items-end gap-3 rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4">
@@ -66,10 +71,10 @@
           autocomplete="off"
           spellcheck="false"
           placeholder="Kode booking (contoh: GNK-DEMO-ACTIVE01)…"
-          class="w-full rounded-lg border border-[#D8DFD4] bg-[#FFFFFF] px-3.5 py-2 font-mono text-sm text-[#141A17] placeholder:font-sans placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+          class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2 font-mono text-sm text-[#141A17] placeholder:font-sans placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
         >
       </div>
-      <button type="submit" class="rounded-lg border border-[#1B4D3E] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#1B4D3E] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+      <button type="submit" class="min-h-[44px] rounded-lg border border-[#1B4D3E] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#1B4D3E] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
         Cek e-Simaksi
       </button>
     </form>
