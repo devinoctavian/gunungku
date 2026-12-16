@@ -206,16 +206,6 @@ func (a *App) handleLogout(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
-func (a *App) handleRangerDashboard(w http.ResponseWriter, r *http.Request) {
-	a.render(w, http.StatusOK, "role_shell.html", roleShellViewData{
-		baseViewData: a.newBaseViewData(r, "Posko Ranger"),
-		RoleHeading:  "Posko Lapangan Ranger",
-		RoleSummary:  "Verifikasi e-Simaksi, catat Check-In, Checkpoint Log, Check-Out, dan pantau SAR Board.",
-		PrimaryCTA:   "Lihat Status Jalur",
-		PrimaryHref:  "/",
-	})
-}
-
 func (a *App) handleAdminDashboard(w http.ResponseWriter, r *http.Request) {
 	a.render(w, http.StatusOK, "role_shell.html", roleShellViewData{
 		baseViewData: a.newBaseViewData(r, "Konsol Admin Balai"),

@@ -102,14 +102,15 @@ func New(cfg Config) (*App, error) {
 	}
 
 	pageFiles := map[string][]string{
-		"home.html":            {"templates/layout.html", "templates/quota_board.html", "templates/home.html"},
-		"simaksi.html":         {"templates/layout.html", "templates/simaksi.html"},
-		"booking_new.html":     {"templates/layout.html", "templates/booking_new.html"},
-		"hiker_dashboard.html": {"templates/layout.html", "templates/hiker_dashboard.html"},
-		"login.html":           {"templates/layout.html", "templates/login.html"},
-		"register.html":        {"templates/layout.html", "templates/register.html"},
-		"role_shell.html":      {"templates/layout.html", "templates/role_shell.html"},
-		"error.html":           {"templates/layout.html", "templates/error.html"},
+		"home.html":             {"templates/layout.html", "templates/quota_board.html", "templates/home.html"},
+		"simaksi.html":          {"templates/layout.html", "templates/simaksi.html"},
+		"booking_new.html":      {"templates/layout.html", "templates/booking_new.html"},
+		"hiker_dashboard.html":  {"templates/layout.html", "templates/hiker_dashboard.html"},
+		"ranger_dashboard.html": {"templates/layout.html", "templates/ranger_dashboard.html"},
+		"login.html":            {"templates/layout.html", "templates/login.html"},
+		"register.html":         {"templates/layout.html", "templates/register.html"},
+		"role_shell.html":       {"templates/layout.html", "templates/role_shell.html"},
+		"error.html":            {"templates/layout.html", "templates/error.html"},
 		"quota_board.html": {
 			"templates/quota_board.html",
 		},
@@ -178,6 +179,10 @@ func (a *App) Handler() http.Handler {
 	r.Group(func(r chi.Router) {
 		r.Use(a.requireRole("RANGER", "ADMIN"))
 		r.Get("/ranger", a.handleRangerDashboard)
+		r.Post("/ranger/bookings/{code}/check-in", a.handleRangerCheckIn)
+		r.Post("/ranger/bookings/{code}/checkpoint", a.handleRangerCheckpointLog)
+		r.Post("/ranger/bookings/{code}/check-out", a.handleRangerCheckOut)
+		r.Post("/ranger/trails/{slug}/weather", a.handleRangerTrailWeather)
 	})
 	r.Group(func(r chi.Router) {
 		r.Use(a.requireRole("ADMIN"))

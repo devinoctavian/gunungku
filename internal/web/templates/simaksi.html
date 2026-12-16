@@ -90,6 +90,76 @@
       </div>
     </div>
 
+    {{if .IsRangerView}}
+    <div class="no-print border-t border-[#D8DFD4] bg-[#F6F7F4] p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-[#141A17]">Panel Aksi Lapangan Ranger</h2>
+        <span class="font-mono text-xs text-[#47544D]" translate="no">Hari ini: {{.TodayWIBISO}}</span>
+      </div>
+
+      {{if eq .Status "CONFIRMED"}}
+        {{if .CheckInDateMismatch}}
+        <div role="alert" class="rounded-lg border border-[#B45309]/30 bg-[#FFFBEB] px-4 py-3 text-xs font-medium text-[#B45309]">
+          Peringatan Tanggal: Tanggal naik terjadwal (<span class="font-mono tabular-nums" translate="no">{{.ClimbDateISO}}</span>) berbeda dengan tanggal server WIB (<span class="font-mono tabular-nums" translate="no">{{.TodayWIBISO}}</span>). Check-In tetap dapat diproses bila sesuai kebijakan posko.
+        </div>
+        {{end}}
+
+        {{if eq .TrailStatus "CLOSED"}}
+        <div role="alert" class="rounded-lg border border-[#B91C1C]/30 bg-[#FEF2F2] px-4 py-3 text-xs font-medium text-[#B91C1C]">
+          Check-In diblokir karena <span class="font-bold">{{.TrailName}}</span> sedang berstatus <span class="font-bold" translate="no">CLOSED</span>.
+        </div>
+        {{else}}
+        <form method="post" action="/ranger/bookings/{{.BookingCode}}/check-in" class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4">
+          <div class="text-xs text-[#47544D]">
+            Verifikasi retribusi <strong class="font-mono text-[#141A17]" translate="no">Rp {{formatIDR .RetributionTotal}}</strong> sebagai <strong class="text-[#15803D]">PAID</strong> dan aktifkan pendakian (<code class="font-mono text-[#141A17]" translate="no">CLIMBING</code>).
+          </div>
+          <button type="submit" class="min-h-[42px] rounded-lg bg-[#1B4D3E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
+            Verifikasi Retribusi &amp; Check-In
+          </button>
+        </form>
+        {{end}}
+      {{else if eq .Status "CLIMBING"}}
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <form method="post" action="/ranger/bookings/{{.BookingCode}}/checkpoint" class="space-y-3 rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4">
+            <h3 class="text-xs font-bold text-[#141A17]">Catat Checkpoint Log</h3>
+            <div class="space-y-1">
+              <label for="cp-select" class="block text-xs font-semibold text-[#47544D]">Pos / Checkpoint</label>
+              <select id="cp-select" name="checkpoint_id" required class="w-full rounded-lg border border-[#D8DFD4] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+                {{range .Checkpoints}}
+                <option value="{{.ID}}">{{.TrailName}} — {{.Name}}</option>
+                {{end}}
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label for="cp-note" class="block text-xs font-semibold text-[#47544D]">Catatan Posko (opsional)</label>
+              <input id="cp-note" name="note" type="text" autocomplete="off" maxlength="255" placeholder="Kondisi tim di pos…" class="w-full rounded-lg border border-[#D8DFD4] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            </div>
+            <button type="submit" class="min-h-[40px] w-full rounded-lg border border-[#1B4D3E] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#1B4D3E] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              Simpan Checkpoint Log
+            </button>
+          </form>
+
+          <form method="post" action="/ranger/bookings/{{.BookingCode}}/check-out" class="flex flex-col justify-between space-y-3 rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4">
+            <div class="space-y-3">
+              <h3 class="text-xs font-bold text-[#141A17]">Check-Out Basecamp</h3>
+              <div class="space-y-1">
+                <label for="exit-trail-select" class="block text-xs font-semibold text-[#47544D]">Jalur Keluar (lintas jalur diperbolehkan)</label>
+                <select id="exit-trail-select" name="exit_trail_slug" class="w-full rounded-lg border border-[#D8DFD4] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+                  {{range .AllTrails}}
+                  <option value="{{.Slug}}" {{if eq $.TrailSlug .Slug}}selected{{end}}>{{.Name}}</option>
+                  {{end}}
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="min-h-[42px] w-full rounded-lg bg-[#1B4D3E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
+              Selesaikan Pendakian (Check-Out)
+            </button>
+          </form>
+        </div>
+      {{end}}
+    </div>
+    {{end}}
+
     {{if .LatestCheckpoint}}
     <div class="border-t border-[#D8DFD4] bg-[#ECEFE8] px-6 py-4 text-sm">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -136,6 +206,26 @@
         </table>
       </div>
     </div>
+
+    {{if and .IsRangerView .CheckpointLogs}}
+    <div class="no-print border-t border-[#D8DFD4]">
+      <div class="flex items-center justify-between bg-[#F6F7F4] px-6 py-3">
+        <h2 class="text-sm font-semibold text-[#141A17]">Riwayat Lengkap Checkpoint Log</h2>
+        <span class="font-mono tabular-nums text-xs text-[#47544D]">{{len .CheckpointLogs}} catatan</span>
+      </div>
+      <ul class="divide-y divide-[#D8DFD4] text-sm">
+        {{range .CheckpointLogs}}
+        <li class="flex flex-wrap items-center justify-between gap-2 px-6 py-3">
+          <div>
+            <span class="font-semibold text-[#141A17]">{{.CheckpointName}}</span>
+            {{if .Note}}<span class="block text-xs text-[#47544D]">{{.Note}}</span>{{end}}
+          </div>
+          <span class="font-mono tabular-nums text-xs text-[#47544D]" translate="no">{{.RecordedAt}}</span>
+        </li>
+        {{end}}
+      </ul>
+    </div>
+    {{end}}
   </div>
 
   {{if not .CanViewFullPII}}

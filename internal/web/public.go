@@ -59,29 +59,43 @@ type simaksiCheckpointView struct {
 	Note           string
 }
 
+type checkpointOption struct {
+	ID        int64
+	TrailName string
+	TrailSlug string
+	Name      string
+}
+
 type simaksiViewData struct {
 	baseViewData
-	BookingCode      string
-	Status           string
-	RetributionTotal int
-	RetributionState string
-	TrailName        string
-	TrailSlug        string
-	TrailStatus      string
-	ExitTrailName    string
-	ClimbDate        string
-	ExitDate         string
-	ExpectedReturnAt string
-	IsOverdue        bool
-	EvacuationAlert  bool
-	MemberCount      int
-	EmergencyName    string
-	EmergencyPhone   string
-	CanViewFullPII   bool
-	CanCancel        bool
-	QRSVG            template.HTML
-	Members          []simaksiMemberView
-	LatestCheckpoint *simaksiCheckpointView
+	BookingCode         string
+	Status              string
+	RetributionTotal    int
+	RetributionState    string
+	TrailName           string
+	TrailSlug           string
+	TrailStatus         string
+	ExitTrailName       string
+	ClimbDate           string
+	ClimbDateISO        string
+	TodayWIBISO         string
+	ExitDate            string
+	ExpectedReturnAt    string
+	IsOverdue           bool
+	EvacuationAlert     bool
+	CheckInDateMismatch bool
+	MemberCount         int
+	EmergencyName       string
+	EmergencyPhone      string
+	CanViewFullPII      bool
+	CanCancel           bool
+	IsRangerView        bool
+	QRSVG               template.HTML
+	Members             []simaksiMemberView
+	LatestCheckpoint    *simaksiCheckpointView
+	CheckpointLogs      []simaksiCheckpointView
+	Checkpoints         []checkpointOption
+	AllTrails           []trailSummary
 }
 
 func (a *App) handleHome(w http.ResponseWriter, r *http.Request) {
@@ -192,6 +206,7 @@ func (a *App) handleSimaksiDetail(w http.ResponseWriter, r *http.Request) {
 	claims := claimsFromContext(r.Context())
 	canViewFullPII := claims != nil && (claims.Role == "ADMIN" || claims.Role == "RANGER" || claims.UserID == ownerUserID)
 	canCancel := status == "CONFIRMED" && claims != nil && (claims.Role == "ADMIN" || claims.UserID == ownerUserID)
+	isRangerView := claims != nil && (claims.Role == "RANGER" || claims.Role == "ADMIN")
 
 	memberRows, err := a.db.QueryContext(r.Context(), `
 		SELECT full_name, identity_number, phone, is_leader
@@ -219,22 +234,54 @@ func (a *App) handleSimaksiDetail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var latestCP *simaksiCheckpointView
-	var cpName, cpNote string
-	var cpTime time.Time
-	cpErr := a.db.QueryRowContext(r.Context(), `
+	var cpLogs []simaksiCheckpointView
+	cpRows, cpQueryErr := a.db.QueryContext(r.Context(), `
 		SELECT c.name, cl.note, cl.recorded_at
 		FROM checkpoint_logs cl
 		JOIN checkpoints c ON c.id = cl.checkpoint_id
 		WHERE cl.booking_id = ?
-		ORDER BY cl.recorded_at DESC, cl.id DESC
-		LIMIT 1`,
+		ORDER BY cl.recorded_at DESC, cl.id DESC`,
 		bookingID,
-	).Scan(&cpName, &cpNote, &cpTime)
-	if cpErr == nil {
-		latestCP = &simaksiCheckpointView{
-			CheckpointName: cpName,
-			RecordedAt:     cpTime.In(config.WIBLocation()).Format("02 Jan 2006 15:04 WIB"),
-			Note:           cpNote,
+	)
+	if cpQueryErr == nil {
+		defer cpRows.Close()
+		for cpRows.Next() {
+			var cpName, cpNote string
+			var cpTime time.Time
+			if scanErr := cpRows.Scan(&cpName, &cpNote, &cpTime); scanErr == nil {
+				item := simaksiCheckpointView{
+					CheckpointName: cpName,
+					RecordedAt:     cpTime.In(config.WIBLocation()).Format("02 Jan 2006 15:04 WIB"),
+					Note:           cpNote,
+				}
+				cpLogs = append(cpLogs, item)
+			}
+		}
+		if len(cpLogs) > 0 {
+			first := cpLogs[0]
+			latestCP = &first
+		}
+	}
+
+	var cpOptions []checkpointOption
+	var allTrails []trailSummary
+	if isRangerView {
+		allTrails = a.loadAllTrails(r)
+		optRows, optErr := a.db.QueryContext(r.Context(), `
+			SELECT c.id, t.name, t.slug, c.name
+			FROM checkpoints c
+			JOIN trails t ON t.id = c.trail_id
+			ORDER BY (t.id = ?) DESC, t.id ASC, c.sequence_order ASC`,
+			trailID,
+		)
+		if optErr == nil {
+			defer optRows.Close()
+			for optRows.Next() {
+				var opt checkpointOption
+				if scanErr := optRows.Scan(&opt.ID, &opt.TrailName, &opt.TrailSlug, &opt.Name); scanErr == nil {
+					cpOptions = append(cpOptions, opt)
+				}
+			}
 		}
 	}
 
@@ -257,9 +304,13 @@ func (a *App) handleSimaksiDetail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	loc := config.WIBLocation()
+	wibNow := a.now().In(loc)
+	todayWIBISO := wibNow.Format("2006-01-02")
+	climbDateISO := climbDate.Format("2006-01-02")
 	expectedWIB := expectedReturnAt.In(loc)
-	isOverdue := status == "CLIMBING" && expectedWIB.Before(a.now().In(loc))
+	isOverdue := status == "CLIMBING" && expectedWIB.Before(wibNow)
 	evacuationAlert := status == "CLIMBING" && trailStatus == "CLOSED"
+	checkInDateMismatch := status == "CONFIRMED" && climbDateISO != todayWIBISO
 
 	resolvedExitTrail := trailName
 	if exitTrailName.Valid && exitTrailName.String != "" {
@@ -267,28 +318,35 @@ func (a *App) handleSimaksiDetail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	a.render(w, http.StatusOK, "simaksi.html", simaksiViewData{
-		baseViewData:     a.newBaseViewData(r, "e-Simaksi "+code),
-		BookingCode:      code,
-		Status:           status,
-		RetributionTotal: retributionTotal,
-		RetributionState: retributionState,
-		TrailName:        trailName,
-		TrailSlug:        trailSlug,
-		TrailStatus:      trailStatus,
-		ExitTrailName:    resolvedExitTrail,
-		ClimbDate:        climbDate.Format("02 Jan 2006"),
-		ExitDate:         exitDate.Format("02 Jan 2006"),
-		ExpectedReturnAt: expectedWIB.Format("02 Jan 2006 15:04 WIB"),
-		IsOverdue:        isOverdue,
-		EvacuationAlert:  evacuationAlert,
-		MemberCount:      memberCount,
-		EmergencyName:    emergencyName,
-		EmergencyPhone:   emergencyPhone,
-		CanViewFullPII:   canViewFullPII,
-		CanCancel:        canCancel,
-		QRSVG:            qrSVG,
-		Members:          members,
-		LatestCheckpoint: latestCP,
+		baseViewData:        a.newBaseViewData(r, "e-Simaksi "+code),
+		BookingCode:         code,
+		Status:              status,
+		RetributionTotal:    retributionTotal,
+		RetributionState:    retributionState,
+		TrailName:           trailName,
+		TrailSlug:           trailSlug,
+		TrailStatus:         trailStatus,
+		ExitTrailName:       resolvedExitTrail,
+		ClimbDate:           climbDate.Format("02 Jan 2006"),
+		ClimbDateISO:        climbDateISO,
+		TodayWIBISO:         todayWIBISO,
+		ExitDate:            exitDate.Format("02 Jan 2006"),
+		ExpectedReturnAt:    expectedWIB.Format("02 Jan 2006 15:04 WIB"),
+		IsOverdue:           isOverdue,
+		EvacuationAlert:     evacuationAlert,
+		CheckInDateMismatch: checkInDateMismatch,
+		MemberCount:         memberCount,
+		EmergencyName:       emergencyName,
+		EmergencyPhone:      emergencyPhone,
+		CanViewFullPII:      canViewFullPII,
+		CanCancel:           canCancel,
+		IsRangerView:        isRangerView,
+		QRSVG:               qrSVG,
+		Members:             members,
+		LatestCheckpoint:    latestCP,
+		CheckpointLogs:      cpLogs,
+		Checkpoints:         cpOptions,
+		AllTrails:           allTrails,
 	})
 }
 
