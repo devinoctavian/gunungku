@@ -33,7 +33,7 @@ func RenderSVG(content, ariaLabel string) (template.HTML, error) {
 
 	escapedLabel := html.EscapeString(ariaLabel)
 	svg := fmt.Sprintf(
-		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img" aria-label="%s" class="h-36 w-36 rounded-lg border border-[#D8DFD4] bg-white"><rect width="%d" height="%d" fill="#FFFFFF"/><path d="%s" fill="#141A17"/></svg>`,
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img" aria-label="%s" class="h-36 w-36 rounded-lg border border-[#E7E7E7] bg-white"><rect width="%d" height="%d" fill="#FFFFFF"/><path d="%s" fill="#1A1A1A"/></svg>`,
 		size, size, escapedLabel, size, size, path.String(),
 	)
 	return template.HTML(svg), nil
