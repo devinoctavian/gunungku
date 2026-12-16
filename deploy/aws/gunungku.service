@@ -1,0 +1,16 @@
+[Unit]
+Description=GunungKu Smart Simaksi & SAR Tracker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/gunungku.env
+ExecStart=/usr/local/bin/gunungku
+Restart=on-failure
+RestartSec=3s
+LimitNOFILE=65536
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
