@@ -42,6 +42,7 @@ func TestAllRoutesComplyWithDesignGuideAndAntiSlopFloor(t *testing.T) {
 		"border-l-4",
 		"placeholder:text-[#47544D]/70",
 		"hx-push-url=\"true\"",
+		"—",
 		"🔥",
 		"⛰️",
 		"🚨",
@@ -72,6 +73,9 @@ func TestAllRoutesComplyWithDesignGuideAndAntiSlopFloor(t *testing.T) {
 			`Plus Jakarta Sans`,
 			`JetBrains Mono`,
 			`Web-UI`,
+			`cursor: pointer`,
+			`id="mobile-nav-toggle"`,
+			`id="htmx-error-banner"`,
 		} {
 			if !strings.Contains(body, required) {
 				t.Fatalf("GET %s missing required landmark/design token %q", rt.path, required)
