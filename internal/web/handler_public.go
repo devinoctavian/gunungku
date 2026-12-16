@@ -28,7 +28,9 @@ type quotaCell struct {
 
 type trailQuotaRow struct {
 	trailSummary
-	Cells []quotaCell
+	NextAvailableDate string
+	TotalRemaining    int
+	Cells             []quotaCell
 }
 
 type quotaBoardViewData struct {
@@ -420,8 +422,16 @@ func (a *App) loadQuotaBoardData(ctx context.Context, trailSlug string, days int
 			continue
 		}
 		cells := make([]quotaCell, 0, len(dates))
+		nextDate := ""
+		totalRem := 0
 		for _, dh := range dates {
 			val, exists := quotaMap[qKey{trailID: tr.id, dateISO: dh.ISODate}]
+			if tr.Status == "OPEN" && exists && val.remaining > 0 {
+				if nextDate == "" {
+					nextDate = dh.ISODate
+				}
+				totalRem += val.remaining
+			}
 			cells = append(cells, quotaCell{
 				DateISO:   dh.ISODate,
 				Remaining: val.remaining,
@@ -430,8 +440,10 @@ func (a *App) loadQuotaBoardData(ctx context.Context, trailSlug string, days int
 			})
 		}
 		boardRows = append(boardRows, trailQuotaRow{
-			trailSummary: tr.trailSummary,
-			Cells:        cells,
+			trailSummary:      tr.trailSummary,
+			NextAvailableDate: nextDate,
+			TotalRemaining:    totalRem,
+			Cells:             cells,
 		})
 	}
 
