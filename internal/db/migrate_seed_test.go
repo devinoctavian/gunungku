@@ -118,4 +118,17 @@ func TestMigrateAndIdempotentSeed(t *testing.T) {
 	if !overdueReturn.Before(fixedNow) {
 		t.Fatalf("expected GNK-DEMO-OVERDUE1 expected_return_at (%s) < fixedNow (%s)", overdueReturn, fixedNow)
 	}
+
+	var todayRem int
+	if err := conn.QueryRowContext(ctx, `
+		SELECT dq.remaining_quota
+		FROM daily_quotas dq
+		JOIN trails t ON t.id = dq.trail_id
+		WHERE t.slug = 'cibodas' AND dq.quota_date = '2026-12-16'`,
+	).Scan(&todayRem); err != nil {
+		t.Fatalf("query today cibodas quota: %v", err)
+	}
+	if todayRem != 57 {
+		t.Fatalf("expected cibodas 2026-12-16 remaining_quota=57 after active seed, got %d", todayRem)
+	}
 }

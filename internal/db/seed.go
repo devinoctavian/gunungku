@@ -331,6 +331,16 @@ func seedDemoBookings(
 		); err != nil {
 			return fmt.Errorf("insert demo checkpoint log %s: %w", s.Code, err)
 		}
+
+		// Keep today's remaining_quota consistent with active seeded bookings.
+		if _, err := conn.ExecContext(ctx,
+			`UPDATE daily_quotas
+			 SET remaining_quota = GREATEST(0, remaining_quota - ?)
+			 WHERE trail_id = ? AND quota_date = ?`,
+			len(s.Members), trailID, s.ClimbDate.Format("2006-01-02"),
+		); err != nil {
+			return fmt.Errorf("deduct demo quota %s: %w", s.Code, err)
+		}
 	}
 
 	return nil
