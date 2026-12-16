@@ -102,27 +102,33 @@ func New(cfg Config) (*App, error) {
 	}
 
 	pageFiles := map[string][]string{
-		"home.html":             {"templates/layout.html", "templates/quota_board.html", "templates/home.html"},
-		"simaksi.html":          {"templates/layout.html", "templates/simaksi.html"},
-		"booking_new.html":      {"templates/layout.html", "templates/booking_new.html"},
-		"hiker_dashboard.html":  {"templates/layout.html", "templates/hiker_dashboard.html"},
-		"ranger_dashboard.html": {"templates/layout.html", "templates/ranger_dashboard.html"},
-		"sar_page.html":         {"templates/layout.html", "templates/sar_board.html", "templates/sar_page.html"},
-		"login.html":            {"templates/layout.html", "templates/login.html"},
-		"register.html":         {"templates/layout.html", "templates/register.html"},
-		"role_shell.html":       {"templates/layout.html", "templates/role_shell.html"},
-		"error.html":            {"templates/layout.html", "templates/error.html"},
-		"quota_board.html":      {"templates/quota_board.html"},
-		"sar_board.html":        {"templates/sar_board.html"},
+		"home.html":               {"templates/layout.html", "templates/quota_board.html", "templates/home.html"},
+		"simaksi.html":            {"templates/layout.html", "templates/simaksi.html"},
+		"booking_new.html":        {"templates/layout.html", "templates/booking_new.html"},
+		"hiker_dashboard.html":    {"templates/layout.html", "templates/hiker_dashboard.html"},
+		"ranger_dashboard.html":   {"templates/layout.html", "templates/ranger_dashboard.html"},
+		"sar_page.html":           {"templates/layout.html", "templates/sar_board.html", "templates/sar_page.html"},
+		"admin_dashboard.html":    {"templates/layout.html", "templates/admin_dashboard.html"},
+		"admin_reports.html":      {"templates/layout.html", "templates/admin_reports.html"},
+		"admin_health.html":       {"templates/layout.html", "templates/admin_health_panel.html", "templates/admin_health.html"},
+		"login.html":              {"templates/layout.html", "templates/login.html"},
+		"register.html":           {"templates/layout.html", "templates/register.html"},
+		"error.html":              {"templates/layout.html", "templates/error.html"},
+		"quota_board.html":        {"templates/quota_board.html"},
+		"sar_board.html":          {"templates/sar_board.html"},
+		"admin_health_panel.html": {"templates/admin_health_panel.html"},
 	}
 
 	parsed := make(map[string]*template.Template, len(pageFiles))
 	for name, files := range pageFiles {
 		rootName := "layout"
-		if name == "quota_board.html" {
+		switch name {
+		case "quota_board.html":
 			rootName = "quota_board"
-		} else if name == "sar_board.html" {
+		case "sar_board.html":
 			rootName = "sar_board"
+		case "admin_health_panel.html":
+			rootName = "admin_health_panel"
 		}
 		tmpl, err := template.New(rootName).Funcs(funcs).ParseFS(templatesFS, files...)
 		if err != nil {
@@ -191,6 +197,14 @@ func (a *App) Handler() http.Handler {
 	r.Group(func(r chi.Router) {
 		r.Use(a.requireRole("ADMIN"))
 		r.Get("/admin", a.handleAdminDashboard)
+		r.Post("/admin/trails", a.handleAdminCreateTrail)
+		r.Post("/admin/trails/{slug}", a.handleAdminUpdateTrail)
+		r.Post("/admin/trails/{slug}/status", a.handleAdminToggleTrailStatus)
+		r.Post("/admin/trails/{slug}/checkpoints", a.handleAdminAddCheckpoint)
+		r.Post("/admin/quotas", a.handleAdminUpsertQuotas)
+		r.Get("/admin/reports", a.handleAdminReports)
+		r.Get("/admin/health", a.handleAdminHealth)
+		r.Get("/admin/partials/health", a.handleAdminHealthPartial)
 	})
 
 	return r

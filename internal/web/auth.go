@@ -25,14 +25,6 @@ type registerViewData struct {
 	Error    string
 }
 
-type roleShellViewData struct {
-	baseViewData
-	RoleHeading string
-	RoleSummary string
-	PrimaryCTA  string
-	PrimaryHref string
-}
-
 func (a *App) handleLoginForm(w http.ResponseWriter, r *http.Request) {
 	if claims := claimsFromContext(r.Context()); claims != nil {
 		http.Redirect(w, r, auth.DefaultRedirectForRole(claims.Role), http.StatusSeeOther)
@@ -204,16 +196,6 @@ func (a *App) handleRegisterSubmit(w http.ResponseWriter, r *http.Request) {
 func (a *App) handleLogout(w http.ResponseWriter, r *http.Request) {
 	auth.ClearSessionCookie(w)
 	http.Redirect(w, r, "/", http.StatusSeeOther)
-}
-
-func (a *App) handleAdminDashboard(w http.ResponseWriter, r *http.Request) {
-	a.render(w, http.StatusOK, "role_shell.html", roleShellViewData{
-		baseViewData: a.newBaseViewData(r, "Konsol Admin Balai"),
-		RoleHeading:  "Konsol Admin Balai Taman Nasional",
-		RoleSummary:  "Kelola master Trail, Daily Quota, penutupan darurat, laporan PNBP, dan kesehatan node.",
-		PrimaryCTA:   "Lihat Status Jalur",
-		PrimaryHref:  "/",
-	})
 }
 
 func sanitizeNext(raw string) string {

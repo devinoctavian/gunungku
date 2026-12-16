@@ -393,9 +393,8 @@ func (a *App) handleBookingCancel(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	returnTo := r.FormValue("return_to")
-	if returnTo == "/hiker" {
-		http.Redirect(w, r, "/hiker", http.StatusSeeOther)
+	if returnTo := sanitizeNext(r.FormValue("return_to")); returnTo != "" {
+		http.Redirect(w, r, returnTo, http.StatusSeeOther)
 		return
 	}
 	http.Redirect(w, r, "/simaksi/"+code, http.StatusSeeOther)
