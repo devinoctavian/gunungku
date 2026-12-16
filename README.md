@@ -36,10 +36,19 @@ Sistem Informasi Manajemen Pendakian, Kuota Jalur & Keselamatan Gunung berbasis 
 
 Integration test berjalan langsung terhadap instance MariaDB/MySQL InnoDB (`TEST_DB_DSN`). Gunakan `-p 1` agar paket-paket pengujian tidak saling berebut skema pada database uji yang sama:
 
-```bash
-go vet ./...
-go test -p 1 -count=1 -v ./...
-```
+- Windows PowerShell (vet, test, cross-compile Linux, dan cek LF):
+  ```powershell
+  .\scripts\check.ps1
+  ```
+- Linux / macOS / WSL (`Makefile`):
+  ```bash
+  make vet && make test
+  ```
+- Atau manual:
+  ```bash
+  go vet ./...
+  go test -p 1 -count=1 -v ./...
+  ```
 
 ## Simulasi War-Kuota Load Test
 
@@ -62,6 +71,43 @@ bash scripts/aws-deploy-wizard.sh
 File pendukung deployment di [`deploy/aws/`](deploy/aws/):
 - [`deploy/aws/gunungku.service`](deploy/aws/gunungku.service) — systemd unit untuk binary `/usr/local/bin/gunungku` dengan `EnvironmentFile=/etc/gunungku.env`.
 - [`deploy/aws/mariadb-gunungku.cnf`](deploy/aws/mariadb-gunungku.cnf) — tuning InnoDB (`innodb_buffer_pool_size=256M`, `max_connections=120`, `bind-address=0.0.0.0`).
+
+## Struktur Proyek
+
+```text
+gunungku/
+├── cmd/
+│   ├── server/                  # Entrypoint HTTP server GunungKu
+│   └── loadtest/                # CLI simulasi concurrency War-Kuota
+├── internal/
+│   ├── auth/                    # Stateless HS256 JWT & password hashing
+│   ├── config/                  # Loader .env & zona waktu Asia/Jakarta
+│   ├── db/                      # Koneksi pool, migrasi SQL, dan demo seed
+│   ├── loadtest/                # Engine load test paralel
+│   ├── qr/                      # Generator QR Code SVG server-side
+│   └── web/
+│       ├── app.go               # Inisialisasi App & konfigurasi http.Server
+│       ├── routes.go            # Routing Chi & endpoint /health
+│       ├── middleware.go        # Node header, JWT context, dan RBAC
+│       ├── render.go            # Embed templates, parser, dan helper render
+│       ├── handler_*.go         # Handler per domain + integration tests
+│       └── templates/
+│           ├── layouts/         # Base HTML shell (base.html)
+│           ├── pages/           # Halaman penuh (public, auth, hiker, ranger, admin, error)
+│           └── partials/        # Fragmen HTMX (quota_board, sar_board, admin_health_panel)
+├── deploy/
+│   ├── aws/                     # Unit systemd & konfigurasi tuning MariaDB EC2
+│   └── docker/                  # Init SQL untuk Docker MariaDB lokal
+├── scripts/                     # check.ps1 & aws-deploy-wizard.sh
+├── docs/                        # ADR, panduan agent, dan riset desain
+├── .github/workflows/           # CI GitHub Actions (MariaDB + go test -p 1)
+├── Makefile                     # Shortcut build/test lintas platform
+├── AGENTS.md                    # Panduan ringkas agent & workflow
+├── CODING_STANDARDS.md          # Standar review berbasis judgement
+├── GLOSSARY.md                  # Kosakata domain kanonik
+├── PRODUCT.md                   # Spesifikasi produk & persona
+└── DESIGN.md                    # Design system Alpine Cartographic Operations
+```
 
 ## Dokumentasi Arsitektur & Desain
 
