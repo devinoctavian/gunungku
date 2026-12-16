@@ -1,115 +1,137 @@
 {{define "content"}}
-<section aria-labelledby="booking-heading" class="mx-auto max-w-3xl space-y-6">
-  <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[#D8DFD4] pb-5">
+<section aria-labelledby="booking-heading" class="space-y-5 sm:space-y-6">
+  <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[#E7E7E7] pb-4 sm:pb-5">
     <div class="space-y-1.5">
-      <h1 id="booking-heading" class="scroll-mt-8 heading-display font-bold tracking-[-0.025em] text-[#141A17]" style="text-wrap: balance;">
+      <h1 id="booking-heading" class="scroll-mt-8 heading-display font-bold tracking-[-0.025em] text-[#1A1A1A]" style="text-wrap: balance;">
         Pendaftaran Pendakian &amp; e-Simaksi
       </h1>
-      <p class="text-sm text-[#47544D]">
-        Kuota harian dipotong secara atomik pada tanggal naik untuk 1–10 anggota (durasi 1–5 hari, batas turun pukul 18:00 WIB).
+      <p class="text-sm text-[#595959]">
+        Kuota harian dikunci secara atomik pada tanggal naik untuk 1-10 anggota (durasi 1-5 hari, batas turun pukul 18:00 WIB).
       </p>
     </div>
-    <a href="/hiker" class="inline-flex min-h-[44px] items-center rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+    <a href="/hiker" class="inline-flex min-h-[44px] items-center rounded border border-[#868686] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#1A1A1A] hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
       Riwayat Booking
     </a>
   </div>
 
+  <ol aria-label="Tahapan Pendaftaran" class="grid grid-cols-1 gap-2 rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-3 text-xs sm:grid-cols-3">
+    <li class="flex items-center gap-2 rounded bg-[#EBF8F0] px-3 py-2 font-semibold text-[#006B2B]">
+      <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#006B2B] font-mono text-[11px] text-white">1</span>
+      <span>Pilih Jalur &amp; Tanggal</span>
+    </li>
+    <li class="flex items-center gap-2 rounded bg-[#F0F6FF] px-3 py-2 font-bold text-[#003B95]" aria-current="step">
+      <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#003B95] font-mono text-[11px] text-white">2</span>
+      <span>Data Rombongan &amp; Kontak</span>
+    </li>
+    <li class="flex items-center gap-2 rounded bg-[#F5F7FA] px-3 py-2 font-medium text-[#595959]">
+      <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E7E7E7] font-mono text-[11px] text-[#1A1A1A]">3</span>
+      <span>e-Simaksi Terbit</span>
+    </li>
+  </ol>
+
   {{if .Error}}
-  <div role="alert" aria-live="polite" class="rounded-xl border border-[#B91C1C]/30 bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#B91C1C]">
+  <div role="alert" aria-live="polite" class="rounded-lg border border-[#CC0000]/30 bg-[#FFF0F0] px-4 py-3 text-sm font-medium text-[#CC0000]">
     {{.Error}}
   </div>
   {{end}}
 
-  <form id="booking-form" method="post" action="/bookings" class="overflow-hidden rounded-xl border border-[#D8DFD4] bg-[#FFFFFF]">
-    <div class="space-y-6 p-4 sm:p-6">
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div class="space-y-1.5 sm:col-span-1">
-          <label for="booking-trail" class="block text-sm font-semibold text-[#141A17]">Jalur Pendakian</label>
-          <select
-            id="booking-trail"
-            name="trail_slug"
-            required
-            class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2.5 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
-          >
-            {{range .Trails}}
-            <option
-              value="{{.Slug}}"
-              data-tariff="{{.DailyTariffIDR}}"
-              {{if eq $.SelectedTrailSlug .Slug}}selected{{end}}
+  <form id="booking-form" method="post" action="/bookings" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
+    <div class="space-y-4">
+      <div class="space-y-4 rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4 sm:p-6">
+        <h2 class="text-base font-bold text-[#003B95]">Jadwal &amp; Jalur Pendakian</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div class="space-y-1.5 sm:col-span-1">
+            <label for="booking-trail" class="block text-sm font-semibold text-[#1A1A1A]">Jalur Pendakian</label>
+            <select
+              id="booking-trail"
+              name="trail_slug"
+              required
+              class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
             >
-              {{.Name}} (Rp {{formatIDR .DailyTariffIDR}}/hari){{if eq .Status "CLOSED"}} (CLOSED){{end}}
-            </option>
-            {{end}}
-          </select>
-        </div>
+              {{range .Trails}}
+              <option
+                value="{{.Slug}}"
+                data-name="{{.Name}}"
+                data-tariff="{{.DailyTariffIDR}}"
+                {{if eq $.SelectedTrailSlug .Slug}}selected{{end}}
+              >
+                {{.Name}} (Rp {{formatIDR .DailyTariffIDR}}/hari){{if eq .Status "CLOSED"}} (CLOSED){{end}}
+              </option>
+              {{end}}
+            </select>
+          </div>
 
-        <div class="space-y-1.5">
-          <label for="booking-climb-date" class="block text-sm font-semibold text-[#141A17]">Tanggal Naik (WIB)</label>
-          <input
-            id="booking-climb-date"
-            name="climb_date"
-            type="date"
-            autocomplete="off"
-            required
-            value="{{.ClimbDate}}"
-            class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2.5 font-mono text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
-          >
-        </div>
+          <div class="space-y-1.5">
+            <label for="booking-climb-date" class="block text-sm font-semibold text-[#1A1A1A]">Tanggal Naik (WIB)</label>
+            <input
+              id="booking-climb-date"
+              name="climb_date"
+              type="date"
+              autocomplete="off"
+              required
+              value="{{.ClimbDate}}"
+              class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
+            >
+          </div>
 
-        <div class="space-y-1.5">
-          <label for="booking-exit-date" class="block text-sm font-semibold text-[#141A17]">Tanggal Turun (WIB)</label>
-          <input
-            id="booking-exit-date"
-            name="exit_date"
-            type="date"
-            autocomplete="off"
-            required
-            value="{{.ExitDate}}"
-            class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2.5 font-mono text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
-          >
+          <div class="space-y-1.5">
+            <label for="booking-exit-date" class="block text-sm font-semibold text-[#1A1A1A]">Tanggal Turun (WIB)</label>
+            <input
+              id="booking-exit-date"
+              name="exit_date"
+              type="date"
+              autocomplete="off"
+              required
+              value="{{.ExitDate}}"
+              class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
+            >
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 border-t border-[#D8DFD4] pt-5 sm:grid-cols-2">
-        <div class="space-y-1.5">
-          <label for="emergency-name" class="block text-sm font-semibold text-[#141A17]">Nama Kontak Darurat</label>
-          <input
-            id="emergency-name"
-            name="emergency_contact_name"
-            type="text"
-            autocomplete="off"
-            required
-            value="{{.EmergencyName}}"
-            placeholder="Nama keluarga / wali…"
-            class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
-          >
-        </div>
-        <div class="space-y-1.5">
-          <label for="emergency-phone" class="block text-sm font-semibold text-[#141A17]">Telepon Kontak Darurat</label>
-          <input
-            id="emergency-phone"
-            name="emergency_contact_phone"
-            type="tel"
-            inputmode="tel"
-            autocomplete="off"
-            required
-            value="{{.EmergencyPhone}}"
-            placeholder="081399887766…"
-            class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2.5 font-mono text-sm text-[#141A17] placeholder:font-sans placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
-          >
+      <div class="space-y-4 rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4 sm:p-6">
+        <h2 class="text-base font-bold text-[#003B95]">Kontak Darurat Rombongan</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="space-y-1.5">
+            <label for="emergency-name" class="block text-sm font-semibold text-[#1A1A1A]">Nama Kontak Darurat</label>
+            <input
+              id="emergency-name"
+              name="emergency_contact_name"
+              type="text"
+              autocomplete="off"
+              required
+              value="{{.EmergencyName}}"
+              placeholder="Nama keluarga / wali…"
+              class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
+            >
+          </div>
+          <div class="space-y-1.5">
+            <label for="emergency-phone" class="block text-sm font-semibold text-[#1A1A1A]">Telepon Kontak Darurat</label>
+            <input
+              id="emergency-phone"
+              name="emergency_contact_phone"
+              type="tel"
+              inputmode="tel"
+              autocomplete="off"
+              required
+              value="{{.EmergencyPhone}}"
+              placeholder="081399887766…"
+              class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3.5 py-2 font-mono text-sm text-[#1A1A1A] placeholder:font-sans placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
+            >
+          </div>
         </div>
       </div>
 
-      <div class="space-y-3 border-t border-[#D8DFD4] pt-5">
+      <div class="space-y-4 rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold text-[#141A17]">Daftar Anggota Rombongan (1–10 Orang)</h2>
-            <p class="text-xs text-[#47544D]">Pilih salah satu anggota sebagai ketua rombongan. Nomor identitas harus unik.</p>
+            <h2 class="text-base font-bold text-[#003B95]">Daftar Anggota Rombongan (1-10 Orang)</h2>
+            <p class="text-xs text-[#595959]">Pilih salah satu anggota sebagai ketua rombongan. Nomor identitas harus unik.</p>
           </div>
           <button
             id="add-member-btn"
             type="button"
-            class="min-h-[44px] rounded-lg border border-[#1B4D3E] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#1B4D3E] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+            class="min-h-[44px] rounded border border-[#006CE4] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#006CE4] hover:bg-[#F0F6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
           >
             + Tambah Anggota
           </button>
@@ -117,28 +139,28 @@
 
         <div id="members-container" class="space-y-3">
           {{range $idx, $m := .Members}}
-          <div class="member-row space-y-3 rounded-lg bg-[#F6F7F4] p-4">
+          <div class="member-row space-y-3 rounded-lg bg-[#F5F7FA] p-4">
             <div class="flex items-center justify-between gap-2">
-              <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-semibold text-[#141A17]">
-                <input type="radio" name="leader_index" value="{{$idx}}" {{if eq $.LeaderIndex $idx}}checked{{end}} class="leader-radio h-4 w-4 text-[#1B4D3E] focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-semibold text-[#1A1A1A]">
+                <input type="radio" name="leader_index" value="{{$idx}}" {{if eq $.LeaderIndex $idx}}checked{{end}} class="leader-radio h-4 w-4 text-[#006CE4] focus-visible:ring-2 focus-visible:ring-[#006CE4]">
                 <span>Ketua Rombongan</span>
               </label>
-              <button type="button" class="remove-member-btn min-h-[44px] rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#47544D] hover:text-[#B91C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              <button type="button" class="remove-member-btn min-h-[44px] rounded border border-[#868686] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#595959] hover:text-[#CC0000] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
                 Hapus
               </button>
             </div>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div class="space-y-1">
-                <label for="m-name-{{$idx}}" class="block text-xs font-semibold text-[#141A17]">Nama Lengkap</label>
-                <input id="m-name-{{$idx}}" name="member_name" type="text" autocomplete="off" required value="{{$m.FullName}}" placeholder="Nama sesuai identitas…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+                <label for="m-name-{{$idx}}" class="block text-xs font-semibold text-[#1A1A1A]">Nama Lengkap</label>
+                <input id="m-name-{{$idx}}" name="member_name" type="text" autocomplete="off" required value="{{$m.FullName}}" placeholder="Nama sesuai identitas…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
               </div>
               <div class="space-y-1">
-                <label for="m-nik-{{$idx}}" class="block text-xs font-semibold text-[#141A17]">NIK / KTP / Kartu Pelajar</label>
-                <input id="m-nik-{{$idx}}" name="member_identity" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" required value="{{$m.IdentityNumber}}" placeholder="327301…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+                <label for="m-nik-{{$idx}}" class="block text-xs font-semibold text-[#1A1A1A]">NIK / KTP / Kartu Pelajar</label>
+                <input id="m-nik-{{$idx}}" name="member_identity" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" required value="{{$m.IdentityNumber}}" placeholder="327301…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
               </div>
               <div class="space-y-1">
-                <label for="m-phone-{{$idx}}" class="block text-xs font-semibold text-[#141A17]">Nomor Telepon</label>
-                <input id="m-phone-{{$idx}}" name="member_phone" type="tel" inputmode="tel" autocomplete="off" required value="{{$m.Phone}}" placeholder="0812…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+                <label for="m-phone-{{$idx}}" class="block text-xs font-semibold text-[#1A1A1A]">Nomor Telepon</label>
+                <input id="m-phone-{{$idx}}" name="member_phone" type="tel" inputmode="tel" autocomplete="off" required value="{{$m.Phone}}" placeholder="0812…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
               </div>
             </div>
           </div>
@@ -147,42 +169,61 @@
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[#D8DFD4] bg-[#ECEFE8] px-4 py-4 sm:px-6">
-      <div class="space-y-0.5 text-sm">
-        <div class="text-xs font-medium text-[#47544D]">Estimasi Retribusi (PNBP) &amp; Batas Turun</div>
-        <div class="font-mono tabular-nums text-base font-bold text-[#141A17]" translate="no">
-          <span id="est-retribution">Rp 0</span> · <span id="est-deadline">18:00 WIB</span>
-        </div>
+    <aside aria-label="Ringkasan Pendaftaran" class="overflow-hidden rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] lg:sticky lg:top-6">
+      <div class="border-b border-[#E7E7E7] bg-[#F0F6FF] px-5 py-3.5">
+        <h2 class="text-sm font-bold text-[#003B95]">Ringkasan Pendaftaran &amp; PNBP</h2>
       </div>
-      <button type="submit" class="min-h-[44px] rounded-lg bg-[#1B4D3E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
-        Kunci Kuota &amp; Terbitkan e-Simaksi
-      </button>
-    </div>
+      <div class="space-y-4 p-5 text-sm">
+        <dl class="space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <dt class="text-xs text-[#595959]">Jalur Dipilih</dt>
+            <dd id="est-trail-name" class="text-right text-xs font-bold text-[#1A1A1A]">-</dd>
+          </div>
+          <div class="flex items-start justify-between gap-2">
+            <dt class="text-xs text-[#595959]">Batas Waktu Turun</dt>
+            <dd id="est-deadline" class="text-right font-mono tabular-nums text-xs font-semibold text-[#1A1A1A]" translate="no">18:00 WIB</dd>
+          </div>
+          <div class="flex items-start justify-between gap-2 border-t border-[#E7E7E7] pt-2.5">
+            <dt class="text-xs font-semibold text-[#1A1A1A]">Estimasi Total PNBP</dt>
+            <dd id="est-retribution" class="text-right font-mono tabular-nums text-lg font-bold text-[#003B95]" translate="no">Rp 0</dd>
+          </div>
+        </dl>
+
+        <ul class="space-y-1.5 rounded bg-[#EBF8F0] px-3.5 py-2.5 text-xs text-[#006B2B]">
+          <li>Kuota dipotong atomik saat pendaftaran dikunci.</li>
+          <li>Pembatalan gratis &amp; kuota kembali sebelum Check-In posko.</li>
+        </ul>
+
+        <button type="submit" class="min-h-[48px] w-full rounded bg-[#006CE4] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4] focus-visible:ring-offset-2">
+          Kunci Kuota &amp; Terbitkan e-Simaksi
+        </button>
+      </div>
+    </aside>
   </form>
 
   <template id="member-row-template">
-    <div class="member-row space-y-3 rounded-lg bg-[#F6F7F4] p-4">
+    <div class="member-row space-y-3 rounded-lg bg-[#F5F7FA] p-4">
       <div class="flex items-center justify-between gap-2">
-        <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-semibold text-[#141A17]">
-          <input type="radio" name="leader_index" value="0" class="leader-radio h-4 w-4 text-[#1B4D3E] focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+        <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-semibold text-[#1A1A1A]">
+          <input type="radio" name="leader_index" value="0" class="leader-radio h-4 w-4 text-[#006CE4] focus-visible:ring-2 focus-visible:ring-[#006CE4]">
           <span>Ketua Rombongan</span>
         </label>
-        <button type="button" class="remove-member-btn min-h-[44px] rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#47544D] hover:text-[#B91C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+        <button type="button" class="remove-member-btn min-h-[44px] rounded border border-[#868686] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#595959] hover:text-[#CC0000] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
           Hapus
         </button>
       </div>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div class="space-y-1">
-          <label class="block text-xs font-semibold text-[#141A17]">Nama Lengkap</label>
-          <input name="member_name" type="text" autocomplete="off" required placeholder="Nama sesuai identitas…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <label class="block text-xs font-semibold text-[#1A1A1A]">Nama Lengkap</label>
+          <input name="member_name" type="text" autocomplete="off" required placeholder="Nama sesuai identitas…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
         </div>
         <div class="space-y-1">
-          <label class="block text-xs font-semibold text-[#141A17]">NIK / KTP / Kartu Pelajar</label>
-          <input name="member_identity" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" required placeholder="327301…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <label class="block text-xs font-semibold text-[#1A1A1A]">NIK / KTP / Kartu Pelajar</label>
+          <input name="member_identity" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" required placeholder="327301…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
         </div>
         <div class="space-y-1">
-          <label class="block text-xs font-semibold text-[#141A17]">Nomor Telepon</label>
-          <input name="member_phone" type="tel" inputmode="tel" autocomplete="off" required placeholder="0812…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+          <label class="block text-xs font-semibold text-[#1A1A1A]">Nomor Telepon</label>
+          <input name="member_phone" type="tel" inputmode="tel" autocomplete="off" required placeholder="0812…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
         </div>
       </div>
     </div>
@@ -196,12 +237,14 @@
       var trailSel = document.getElementById('booking-trail');
       var climbInput = document.getElementById('booking-climb-date');
       var exitInput = document.getElementById('booking-exit-date');
+      var estTrail = document.getElementById('est-trail-name');
       var estRet = document.getElementById('est-retribution');
       var estDead = document.getElementById('est-deadline');
 
       function updateEstimate() {
         var opt = trailSel.options[trailSel.selectedIndex];
         var tariff = opt ? parseInt(opt.getAttribute('data-tariff') || '0', 10) : 0;
+        var trailName = opt ? (opt.getAttribute('data-name') || opt.textContent || '-') : '-';
         var count = container.querySelectorAll('.member-row').length;
         var days = 1;
         if (climbInput.value && exitInput.value) {
@@ -211,6 +254,7 @@
           days = diff >= 1 ? diff : 1;
         }
         var total = tariff * count * days;
+        if (estTrail) estTrail.textContent = trailName;
         estRet.textContent = 'Rp ' + new Intl.NumberFormat('id-ID').format(total) + ' (' + count + ' org × ' + days + ' hari)';
         estDead.textContent = (exitInput.value || climbInput.value || '') + ' 18:00 WIB';
       }

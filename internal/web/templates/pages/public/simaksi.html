@@ -1,44 +1,44 @@
 {{define "content"}}
-<section aria-labelledby="simaksi-heading" class="mx-auto max-w-4xl space-y-6">
+<section aria-labelledby="simaksi-heading" class="mx-auto max-w-4xl space-y-5 sm:space-y-6">
   {{if .IsOverdue}}
-  <div role="alert" class="rounded-xl border border-[#B91C1C]/30 bg-[#FEF2F2] px-4 py-3.5 text-sm text-[#B91C1C] sm:px-5 sm:py-4">
+  <div role="alert" class="rounded-lg border border-[#CC0000]/30 bg-[#FFF0F0] px-4 py-3.5 text-sm text-[#CC0000] sm:px-5 sm:py-4">
     <span class="font-bold" translate="no">OVERDUE</span>: Rombongan ini telah melewati batas perkiraan turun (<span class="font-mono tabular-nums" translate="no">{{.ExpectedReturnAt}}</span>) dan belum tercatat Check-Out.
   </div>
   {{end}}
 
   {{if .EvacuationAlert}}
-  <div role="alert" class="rounded-xl border border-[#B91C1C]/30 bg-[#FEF2F2] px-5 py-4 text-sm font-medium text-[#B91C1C]">
+  <div role="alert" class="rounded-lg border border-[#CC0000]/30 bg-[#FFF0F0] px-4 py-3.5 text-sm font-medium text-[#CC0000] sm:px-5 sm:py-4">
     Peringatan Evakuasi: Jalur masuk sedang berstatus <span class="font-bold" translate="no">CLOSED</span> sementara rombongan berstatus <span class="font-bold" translate="no">CLIMBING</span>.
   </div>
   {{end}}
 
-  <div class="overflow-hidden rounded-xl border border-[#D8DFD4] bg-[#FFFFFF]">
-    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#D8DFD4] bg-[#1B4D3E] px-4 py-4 text-white sm:px-6 sm:py-5">
+  <div class="overflow-hidden rounded-lg border border-[#E7E7E7] bg-[#FFFFFF]">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#E7E7E7] bg-[#003B95] px-4 py-4 text-white sm:px-6 sm:py-5">
       <div class="space-y-1">
-        <p class="text-xs font-medium text-white/90">Surat Izin Masuk Kawasan Konservasi (e-Simaksi)</p>
+        <p class="text-xs font-medium text-white/90">Konfirmasi Izin Masuk Kawasan Konservasi (e-Simaksi)</p>
         <h1 id="simaksi-heading" class="font-mono tabular-nums heading-display font-bold tracking-[-0.02em]" translate="no">
           {{.BookingCode}}
         </h1>
       </div>
       <div class="flex flex-wrap items-center gap-2" translate="no">
         {{if eq .Status "CONFIRMED"}}
-        <span class="rounded-full bg-[#ECFDF3] px-3 py-1 text-xs font-semibold text-[#15803D]">CONFIRMED</span>
+        <span class="rounded-full bg-[#EBF8F0] px-3 py-1 text-xs font-semibold text-[#006B2B]">CONFIRMED</span>
         {{else if eq .Status "CLIMBING"}}
-        <span class="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1D4ED8]">CLIMBING</span>
+        <span class="rounded-full bg-[#F0F6FF] px-3 py-1 text-xs font-semibold text-[#003B95]">CLIMBING</span>
         {{else if eq .Status "COMPLETED"}}
-        <span class="rounded-full bg-[#ECFDF3] px-3 py-1 text-xs font-semibold text-[#15803D]">COMPLETED</span>
+        <span class="rounded-full bg-[#EBF8F0] px-3 py-1 text-xs font-semibold text-[#006B2B]">COMPLETED</span>
         {{else}}
-        <span class="rounded-full bg-[#FEF2F2] px-3 py-1 text-xs font-semibold text-[#B91C1C]">{{.Status}}</span>
+        <span class="rounded-full bg-[#FFF0F0] px-3 py-1 text-xs font-semibold text-[#CC0000]">{{.Status}}</span>
         {{end}}
 
         {{if eq .RetributionState "PAID"}}
-        <span class="rounded-full bg-[#ECFDF3] px-3 py-1 text-xs font-semibold text-[#15803D]">PAID</span>
+        <span class="rounded-full bg-[#EBF8F0] px-3 py-1 text-xs font-semibold text-[#006B2B]">PAID</span>
         {{else}}
-        <span class="rounded-full bg-[#FFFBEB] px-3 py-1 text-xs font-semibold text-[#B45309]">UNPAID</span>
+        <span class="rounded-full bg-[#FFF8E6] px-3 py-1 text-xs font-semibold text-[#9A5500]">UNPAID</span>
         {{end}}
 
         {{if .IsOverdue}}
-        <span class="rounded-full bg-[#FEF2F2] px-3 py-1 text-xs font-semibold text-[#B91C1C]">OVERDUE</span>
+        <span class="rounded-full bg-[#CC0000] px-3 py-1 text-xs font-semibold text-white">OVERDUE</span>
         {{end}}
       </div>
     </div>
@@ -46,43 +46,43 @@
     <div class="grid grid-cols-1 gap-6 p-4 sm:p-6 md:grid-cols-[1fr_auto]">
       <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
         <div>
-          <dt class="text-xs font-medium text-[#47544D]">Trail Masuk</dt>
-          <dd class="mt-1 font-semibold text-[#141A17]">{{.TrailName}}</dd>
+          <dt class="text-xs font-medium text-[#595959]">Trail Masuk</dt>
+          <dd class="mt-1 font-semibold text-[#1A1A1A]">{{.TrailName}}</dd>
         </div>
         <div>
-          <dt class="text-xs font-medium text-[#47544D]">Trail Keluar</dt>
-          <dd class="mt-1 font-semibold text-[#141A17]">{{.ExitTrailName}}</dd>
+          <dt class="text-xs font-medium text-[#595959]">Trail Keluar</dt>
+          <dd class="mt-1 font-semibold text-[#1A1A1A]">{{.ExitTrailName}}</dd>
         </div>
         <div>
-          <dt class="text-xs font-medium text-[#47544D]">Tanggal Naik &amp; Turun</dt>
-          <dd class="mt-1 font-mono tabular-nums text-xs text-[#141A17]" translate="no">{{.ClimbDate}} → {{.ExitDate}}</dd>
+          <dt class="text-xs font-medium text-[#595959]">Tanggal Naik &amp; Turun</dt>
+          <dd class="mt-1 font-mono tabular-nums text-xs font-semibold text-[#1A1A1A]" translate="no">{{.ClimbDate}} → {{.ExitDate}}</dd>
         </div>
         <div>
-          <dt class="text-xs font-medium text-[#47544D]">Batas Waktu Turun (WIB)</dt>
-          <dd class="mt-1 font-mono tabular-nums text-xs text-[#141A17]" translate="no">{{.ExpectedReturnAt}}</dd>
+          <dt class="text-xs font-medium text-[#595959]">Batas Waktu Turun (WIB)</dt>
+          <dd class="mt-1 font-mono tabular-nums text-xs font-semibold text-[#1A1A1A]" translate="no">{{.ExpectedReturnAt}}</dd>
         </div>
         <div>
-          <dt class="text-xs font-medium text-[#47544D]">Retribution (PNBP)</dt>
-          <dd class="mt-1 font-mono tabular-nums text-sm font-semibold text-[#141A17]" translate="no">Rp {{formatIDR .RetributionTotal}} ({{.RetributionState}})</dd>
+          <dt class="text-xs font-medium text-[#595959]">Retribution (PNBP)</dt>
+          <dd class="mt-1 font-mono tabular-nums text-sm font-bold text-[#003B95]" translate="no">Rp {{formatIDR .RetributionTotal}} ({{.RetributionState}})</dd>
         </div>
         <div>
-          <dt class="text-xs font-medium text-[#47544D]">Kontak Darurat Rombongan</dt>
-          <dd class="mt-1 text-sm text-[#141A17]">
+          <dt class="text-xs font-medium text-[#595959]">Kontak Darurat Rombongan</dt>
+          <dd class="mt-1 text-sm text-[#1A1A1A]">
             {{.EmergencyName}}
-            <span class="block font-mono tabular-nums text-xs text-[#47544D]" translate="no">{{.EmergencyPhone}}</span>
+            <span class="block font-mono tabular-nums text-xs text-[#595959]" translate="no">{{.EmergencyPhone}}</span>
           </dd>
         </div>
       </dl>
 
-      <div class="flex flex-col items-center justify-center gap-2">
+      <div class="flex flex-col items-center justify-center gap-2 rounded-lg bg-[#F5F7FA] p-4">
         {{.QRSVG}}
-        <span class="text-xs text-[#47544D]">Pindai untuk verifikasi posko</span>
-        <button type="button" onclick="window.print()" class="no-print mt-1 inline-flex min-h-[44px] items-center rounded-lg border border-[#829088] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#141A17] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+        <span class="text-xs text-[#595959]">Pindai untuk verifikasi posko</span>
+        <button type="button" onclick="window.print()" class="no-print mt-1 inline-flex min-h-[44px] items-center rounded border border-[#006CE4] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#006CE4] hover:bg-[#F0F6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
           Cetak e-Simaksi
         </button>
         {{if .CanCancel}}
         <form method="post" action="/bookings/{{.BookingCode}}/cancel" onsubmit="return window.confirm('Batalkan booking ini dan kembalikan kuota harian?')" class="no-print mt-1">
-          <button type="submit" class="inline-flex min-h-[44px] items-center rounded-lg border border-[#B91C1C]/40 bg-[#FEF2F2] px-4 py-2 text-xs font-semibold text-[#B91C1C] hover:bg-[#FEE2E2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]">
+          <button type="submit" class="inline-flex min-h-[44px] items-center rounded border border-[#CC0000]/40 bg-[#FFF0F0] px-4 py-2 text-xs font-semibold text-[#CC0000] hover:bg-[#FFF0F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC0000]">
             Batalkan Booking
           </button>
         </form>
@@ -91,29 +91,29 @@
     </div>
 
     {{if .IsRangerView}}
-    <div class="no-print border-t border-[#D8DFD4] bg-[#F6F7F4] p-4 space-y-4 sm:p-6">
+    <div class="no-print border-t border-[#E7E7E7] bg-[#F5F7FA] p-4 space-y-4 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-bold text-[#141A17]">Panel Aksi Lapangan Ranger</h2>
-        <span class="font-mono text-xs text-[#47544D]" translate="no">Hari ini: {{.TodayWIBISO}}</span>
+        <h2 class="text-sm font-bold text-[#003B95]">Panel Aksi Lapangan Ranger</h2>
+        <span class="font-mono text-xs text-[#595959]" translate="no">Hari ini: {{.TodayWIBISO}}</span>
       </div>
 
       {{if eq .Status "CONFIRMED"}}
         {{if .CheckInDateMismatch}}
-        <div role="alert" class="rounded-lg bg-[#FFFBEB] px-4 py-3 text-xs font-medium text-[#B45309]">
+        <div role="alert" class="rounded bg-[#FFF8E6] px-4 py-3 text-xs font-medium text-[#9A5500]">
           Peringatan Tanggal: Tanggal naik terjadwal (<span class="font-mono tabular-nums" translate="no">{{.ClimbDateISO}}</span>) berbeda dengan tanggal server WIB (<span class="font-mono tabular-nums" translate="no">{{.TodayWIBISO}}</span>). Check-In tetap dapat diproses bila sesuai kebijakan posko.
         </div>
         {{end}}
 
         {{if eq .TrailStatus "CLOSED"}}
-        <div role="alert" class="rounded-lg bg-[#FEF2F2] px-4 py-3 text-xs font-medium text-[#B91C1C]">
+        <div role="alert" class="rounded bg-[#FFF0F0] px-4 py-3 text-xs font-medium text-[#CC0000]">
           Check-In diblokir karena <span class="font-bold">{{.TrailName}}</span> sedang berstatus <span class="font-bold" translate="no">CLOSED</span>.
         </div>
         {{else}}
         <form method="post" action="/ranger/bookings/{{.BookingCode}}/check-in" class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#FFFFFF] p-4">
-          <div class="text-xs text-[#47544D]">
-            Verifikasi retribusi <strong class="font-mono text-[#141A17]" translate="no">Rp {{formatIDR .RetributionTotal}}</strong> sebagai <strong class="text-[#15803D]" translate="no">PAID</strong> dan aktifkan pendakian (<code class="font-mono text-[#141A17]" translate="no">CLIMBING</code>).
+          <div class="text-xs text-[#595959]">
+            Verifikasi retribusi <strong class="font-mono text-[#1A1A1A]" translate="no">Rp {{formatIDR .RetributionTotal}}</strong> sebagai <strong class="text-[#006B2B]" translate="no">PAID</strong> dan aktifkan pendakian (<code class="font-mono text-[#1A1A1A]" translate="no">CLIMBING</code>).
           </div>
-          <button type="submit" class="min-h-[44px] rounded-lg bg-[#1B4D3E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
+          <button type="submit" class="min-h-[44px] rounded bg-[#006CE4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4] focus-visible:ring-offset-2">
             Verifikasi Retribusi &amp; Check-In
           </button>
         </form>
@@ -121,37 +121,37 @@
       {{else if eq .Status "CLIMBING"}}
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <form method="post" action="/ranger/bookings/{{.BookingCode}}/checkpoint" class="space-y-3 rounded-lg bg-[#FFFFFF] p-4">
-            <h3 class="text-xs font-bold text-[#141A17]">Catat Checkpoint Log</h3>
+            <h3 class="text-xs font-bold text-[#003B95]">Catat Checkpoint Log</h3>
             <div class="space-y-1">
-              <label for="cp-select" class="block text-xs font-semibold text-[#47544D]">Pos / Checkpoint</label>
-              <select id="cp-select" name="checkpoint_id" required class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              <label for="cp-select" class="block text-xs font-semibold text-[#595959]">Pos / Checkpoint</label>
+              <select id="cp-select" name="checkpoint_id" required class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
                 {{range .Checkpoints}}
                 <option value="{{.ID}}">{{.TrailName}}: {{.Name}}</option>
                 {{end}}
               </select>
             </div>
             <div class="space-y-1">
-              <label for="cp-note" class="block text-xs font-semibold text-[#47544D]">Catatan Checkpoint (opsional)</label>
-              <input id="cp-note" name="note" type="text" autocomplete="off" maxlength="255" placeholder="Kondisi tim di checkpoint…" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+              <label for="cp-note" class="block text-xs font-semibold text-[#595959]">Catatan Checkpoint (opsional)</label>
+              <input id="cp-note" name="note" type="text" autocomplete="off" maxlength="255" placeholder="Kondisi tim di checkpoint…" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
             </div>
-            <button type="submit" class="min-h-[44px] w-full rounded-lg border border-[#1B4D3E] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#1B4D3E] hover:bg-[#ECEFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+            <button type="submit" class="min-h-[44px] w-full rounded border border-[#006CE4] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#006CE4] hover:bg-[#F0F6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
               Simpan Checkpoint Log
             </button>
           </form>
 
           <form method="post" action="/ranger/bookings/{{.BookingCode}}/check-out" class="flex flex-col justify-between space-y-3 rounded-lg bg-[#FFFFFF] p-4">
             <div class="space-y-3">
-              <h3 class="text-xs font-bold text-[#141A17]">Check-Out Basecamp</h3>
+              <h3 class="text-xs font-bold text-[#003B95]">Check-Out Basecamp</h3>
               <div class="space-y-1">
-                <label for="exit-trail-select" class="block text-xs font-semibold text-[#47544D]">Jalur Keluar (lintas jalur diperbolehkan)</label>
-                <select id="exit-trail-select" name="exit_trail_slug" class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+                <label for="exit-trail-select" class="block text-xs font-semibold text-[#595959]">Jalur Keluar (lintas jalur diperbolehkan)</label>
+                <select id="exit-trail-select" name="exit_trail_slug" class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
                   {{range .AllTrails}}
                   <option value="{{.Slug}}" {{if eq $.TrailSlug .Slug}}selected{{end}}>{{.Name}}</option>
                   {{end}}
                 </select>
               </div>
             </div>
-            <button type="submit" class="min-h-[44px] w-full rounded-lg bg-[#1B4D3E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
+            <button type="submit" class="min-h-[44px] w-full rounded bg-[#006CE4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4] focus-visible:ring-offset-2">
               Selesaikan Pendakian (Check-Out)
             </button>
           </form>
@@ -161,43 +161,43 @@
     {{end}}
 
     {{if .LatestCheckpoint}}
-    <div class="border-t border-[#D8DFD4] bg-[#ECEFE8] px-6 py-4 text-sm">
+    <div class="border-t border-[#E7E7E7] bg-[#F0F6FF] px-4 py-4 text-sm sm:px-6">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="font-semibold text-[#141A17]">Checkpoint Log Terakhir: {{.LatestCheckpoint.CheckpointName}}</span>
-        <span class="font-mono tabular-nums text-xs text-[#47544D]" translate="no">{{.LatestCheckpoint.RecordedAt}}</span>
+        <span class="font-semibold text-[#003B95]">Checkpoint Log Terakhir: {{.LatestCheckpoint.CheckpointName}}</span>
+        <span class="font-mono tabular-nums text-xs text-[#595959]" translate="no">{{.LatestCheckpoint.RecordedAt}}</span>
       </div>
       {{if .LatestCheckpoint.Note}}
-      <p class="mt-1 text-xs text-[#47544D]">{{.LatestCheckpoint.Note}}</p>
+      <p class="mt-1 text-xs text-[#595959]">{{.LatestCheckpoint.Note}}</p>
       {{end}}
     </div>
     {{end}}
 
-    <div class="border-t border-[#D8DFD4]">
-      <div class="flex items-center justify-between bg-[#F6F7F4] px-6 py-3">
-        <h2 class="text-sm font-semibold text-[#141A17]">Daftar Booking Member</h2>
-        <span class="font-mono tabular-nums text-xs text-[#47544D]">{{.MemberCount}} pendaki</span>
+    <div class="border-t border-[#E7E7E7]">
+      <div class="flex items-center justify-between bg-[#F5F7FA] px-4 py-3 sm:px-6">
+        <h2 class="text-sm font-semibold text-[#1A1A1A]">Daftar Booking Member</h2>
+        <span class="font-mono tabular-nums text-xs text-[#595959]">{{.MemberCount}} pendaki</span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-left text-sm">
           <thead>
-            <tr class="border-b border-[#D8DFD4] text-xs font-semibold text-[#47544D]">
+            <tr class="border-b border-[#E7E7E7] text-xs font-semibold text-[#595959]">
               <th scope="col" class="px-6 py-3">Nama Lengkap</th>
               <th scope="col" class="px-6 py-3">Nomor Identitas</th>
               <th scope="col" class="px-6 py-3">Telepon</th>
               <th scope="col" class="px-6 py-3">Peran</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-[#D8DFD4]">
+          <tbody class="divide-y divide-[#E7E7E7]">
             {{range .Members}}
             <tr>
-              <td class="px-6 py-3 font-medium text-[#141A17]">{{.FullName}}</td>
-              <td class="px-6 py-3 font-mono tabular-nums text-xs text-[#141A17]" translate="no">{{.IdentityNumber}}</td>
-              <td class="px-6 py-3 font-mono tabular-nums text-xs text-[#47544D]" translate="no">{{.Phone}}</td>
+              <td class="px-6 py-3 font-medium text-[#1A1A1A]">{{.FullName}}</td>
+              <td class="px-6 py-3 font-mono tabular-nums text-xs text-[#1A1A1A]" translate="no">{{.IdentityNumber}}</td>
+              <td class="px-6 py-3 font-mono tabular-nums text-xs text-[#595959]" translate="no">{{.Phone}}</td>
               <td class="px-6 py-3">
                 {{if .IsLeader}}
-                <span class="inline-flex items-center rounded-full bg-[#ECEFE8] px-2.5 py-0.5 text-xs font-semibold text-[#1B4D3E]">Ketua</span>
+                <span class="inline-flex items-center rounded-full bg-[#F0F6FF] px-2.5 py-0.5 text-xs font-semibold text-[#003B95]">Ketua</span>
                 {{else}}
-                <span class="text-xs text-[#47544D]">Anggota</span>
+                <span class="text-xs text-[#595959]">Anggota</span>
                 {{end}}
               </td>
             </tr>
@@ -208,19 +208,19 @@
     </div>
 
     {{if and .IsRangerView .CheckpointLogs}}
-    <div class="no-print border-t border-[#D8DFD4]">
-      <div class="flex items-center justify-between bg-[#F6F7F4] px-6 py-3">
-        <h2 class="text-sm font-semibold text-[#141A17]">Riwayat Lengkap Checkpoint Log</h2>
-        <span class="font-mono tabular-nums text-xs text-[#47544D]">{{len .CheckpointLogs}} catatan</span>
+    <div class="no-print border-t border-[#E7E7E7]">
+      <div class="flex items-center justify-between bg-[#F5F7FA] px-4 py-3 sm:px-6">
+        <h2 class="text-sm font-semibold text-[#1A1A1A]">Riwayat Lengkap Checkpoint Log</h2>
+        <span class="font-mono tabular-nums text-xs text-[#595959]">{{len .CheckpointLogs}} catatan</span>
       </div>
-      <ul class="divide-y divide-[#D8DFD4] text-sm">
+      <ul class="divide-y divide-[#E7E7E7] text-sm">
         {{range .CheckpointLogs}}
         <li class="flex flex-wrap items-center justify-between gap-2 px-6 py-3">
           <div>
-            <span class="font-semibold text-[#141A17]">{{.CheckpointName}}</span>
-            {{if .Note}}<span class="block text-xs text-[#47544D]">{{.Note}}</span>{{end}}
+            <span class="font-semibold text-[#1A1A1A]">{{.CheckpointName}}</span>
+            {{if .Note}}<span class="block text-xs text-[#595959]">{{.Note}}</span>{{end}}
           </div>
-          <span class="font-mono tabular-nums text-xs text-[#47544D]" translate="no">{{.RecordedAt}}</span>
+          <span class="font-mono tabular-nums text-xs text-[#595959]" translate="no">{{.RecordedAt}}</span>
         </li>
         {{end}}
       </ul>
@@ -229,7 +229,7 @@
   </div>
 
   {{if not .CanViewFullPII}}
-  <p class="no-print text-xs text-[#47544D]">
+  <p class="no-print text-xs text-[#595959]">
     Tampilan publik menyamarkan nomor identitas dan kontak darurat. Masuk sebagai pemilik booking atau <strong>Ranger</strong> untuk verifikasi lapangan penuh.
   </p>
   {{end}}

@@ -1,23 +1,23 @@
 {{define "content"}}
 <section aria-labelledby="register-heading" class="mx-auto max-w-md space-y-6">
   <div class="space-y-2">
-    <h1 id="register-heading" class="scroll-mt-8 heading-display font-bold tracking-[-0.025em] text-[#141A17]" style="text-wrap: balance;">
+    <h1 id="register-heading" class="scroll-mt-8 heading-display font-bold tracking-[-0.025em] text-[#1A1A1A]" style="text-wrap: balance;">
       Daftar Akun Pendaki
     </h1>
-    <p class="text-sm text-[#47544D]">
+    <p class="text-sm text-[#595959]">
       Buat akun <strong>Hiker</strong> untuk memesan kuota jalur pendakian dan mengelola <strong>e-Simaksi</strong> rombongan Anda.
     </p>
   </div>
 
   {{if .Error}}
-  <div role="alert" aria-live="polite" class="rounded-xl border border-[#B91C1C]/30 bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#B91C1C]">
+  <div role="alert" aria-live="polite" class="rounded-lg border border-[#CC0000]/30 bg-[#FFF0F0] px-4 py-3 text-sm font-medium text-[#CC0000]">
     {{.Error}}
   </div>
   {{end}}
 
-  <form method="post" action="/register" class="space-y-4 rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4 sm:p-6">
+  <form method="post" action="/register" class="space-y-4 rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4 sm:p-6">
     <div class="space-y-1.5">
-      <label for="reg-name" class="block text-sm font-semibold text-[#141A17]">Nama Lengkap</label>
+      <label for="reg-name" class="block text-sm font-semibold text-[#1A1A1A]">Nama Lengkap</label>
       <input
         id="reg-name"
         name="full_name"
@@ -26,12 +26,12 @@
         required
         value="{{.FullName}}"
         placeholder="Raka Pratama…"
-        class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+        class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
       >
     </div>
 
     <div class="space-y-1.5">
-      <label for="reg-email" class="block text-sm font-semibold text-[#141A17]">Email</label>
+      <label for="reg-email" class="block text-sm font-semibold text-[#1A1A1A]">Email</label>
       <input
         id="reg-email"
         name="email"
@@ -42,12 +42,12 @@
         required
         value="{{.Email}}"
         placeholder="pendaki@contoh.id…"
-        class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+        class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
       >
     </div>
 
     <div class="space-y-1.5">
-      <label for="reg-phone" class="block text-sm font-semibold text-[#141A17]">Nomor Telepon / WhatsApp</label>
+      <label for="reg-phone" class="block text-sm font-semibold text-[#1A1A1A]">Nomor Telepon / WhatsApp</label>
       <input
         id="reg-phone"
         name="phone"
@@ -57,12 +57,12 @@
         required
         value="{{.Phone}}"
         placeholder="081234567890…"
-        class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+        class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
       >
     </div>
 
     <div class="space-y-1.5">
-      <label for="reg-password" class="block text-sm font-semibold text-[#141A17]">Kata Sandi (min. 8 karakter)</label>
+      <label for="reg-password" class="block text-sm font-semibold text-[#1A1A1A]">Kata Sandi (min. 8 karakter)</label>
       <input
         id="reg-password"
         name="password"
@@ -71,18 +71,18 @@
         minlength="8"
         required
         placeholder="Minimal 8 karakter…"
-        class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+        class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
       >
     </div>
 
-    <button type="submit" class="min-h-[44px] w-full rounded-lg bg-[#1B4D3E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
+    <button type="submit" class="min-h-[44px] w-full rounded bg-[#006CE4] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4] focus-visible:ring-offset-2">
       Buat Akun Pendaki
     </button>
   </form>
 
-  <p class="text-center text-sm text-[#47544D]">
+  <p class="text-center text-sm text-[#595959]">
     Sudah memiliki akun?
-    <a href="/login" class="font-semibold text-[#1B4D3E] underline underline-offset-4 hover:text-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+    <a href="/login" class="font-semibold text-[#006CE4] underline underline-offset-4 hover:text-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
       Masuk di sini
     </a>
   </p>

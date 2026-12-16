@@ -1,27 +1,27 @@
 {{define "content"}}
 <section aria-labelledby="login-heading" class="mx-auto max-w-md space-y-6">
   <div class="space-y-2">
-    <h1 id="login-heading" class="scroll-mt-8 heading-display font-bold tracking-[-0.025em] text-[#141A17]" style="text-wrap: balance;">
+    <h1 id="login-heading" class="scroll-mt-8 heading-display font-bold tracking-[-0.025em] text-[#1A1A1A]" style="text-wrap: balance;">
       Masuk ke GunungKu
     </h1>
-    <p class="text-sm text-[#47544D]">
+    <p class="text-sm text-[#595959]">
       Masuk sebagai <strong>Hiker</strong>, <strong>Ranger</strong>, atau <strong>Admin</strong> menggunakan akun terdaftar. Sesi berlaku otomatis di seluruh node server.
     </p>
   </div>
 
   {{if .Error}}
-  <div role="alert" aria-live="polite" class="rounded-xl border border-[#B91C1C]/30 bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#B91C1C]">
+  <div role="alert" aria-live="polite" class="rounded-lg border border-[#CC0000]/30 bg-[#FFF0F0] px-4 py-3 text-sm font-medium text-[#CC0000]">
     {{.Error}}
   </div>
   {{end}}
 
-  <form method="post" action="/login" class="space-y-4 rounded-xl border border-[#D8DFD4] bg-[#FFFFFF] p-4 sm:p-6">
+  <form method="post" action="/login" class="space-y-4 rounded-lg border border-[#E7E7E7] bg-[#FFFFFF] p-4 sm:p-6">
     {{if .Next}}
     <input type="hidden" name="next" value="{{.Next}}">
     {{end}}
 
     <div class="space-y-1.5">
-      <label for="login-email" class="block text-sm font-semibold text-[#141A17]">Email</label>
+      <label for="login-email" class="block text-sm font-semibold text-[#1A1A1A]">Email</label>
       <input
         id="login-email"
         name="email"
@@ -32,12 +32,12 @@
         required
         value="{{.Email}}"
         placeholder="pendaki@gunungku.id…"
-        class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+        class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
       >
     </div>
 
     <div class="space-y-1.5">
-      <label for="login-password" class="block text-sm font-semibold text-[#141A17]">Kata Sandi</label>
+      <label for="login-password" class="block text-sm font-semibold text-[#1A1A1A]">Kata Sandi</label>
       <input
         id="login-password"
         name="password"
@@ -45,18 +45,18 @@
         autocomplete="current-password"
         required
         placeholder="Masukkan kata sandi…"
-        class="min-h-[44px] w-full rounded-lg border border-[#829088] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#141A17] placeholder:text-[#47544D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+        class="min-h-[44px] w-full rounded border border-[#868686] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1A1A1A] placeholder:text-[#595959] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]"
       >
     </div>
 
-    <button type="submit" class="min-h-[44px] w-full rounded-lg bg-[#1B4D3E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2">
+    <button type="submit" class="min-h-[44px] w-full rounded bg-[#006CE4] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4] focus-visible:ring-offset-2">
       Masuk Akun
     </button>
   </form>
 
-  <p class="text-center text-sm text-[#47544D]">
+  <p class="text-center text-sm text-[#595959]">
     Belum memiliki akun pendaki?
-    <a href="/register" class="font-semibold text-[#1B4D3E] underline underline-offset-4 hover:text-[#143B2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]">
+    <a href="/register" class="font-semibold text-[#006CE4] underline underline-offset-4 hover:text-[#0057B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006CE4]">
       Daftar akun baru
     </a>
   </p>
