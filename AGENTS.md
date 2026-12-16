@@ -18,7 +18,7 @@ Single-context layout (`GLOSSARY.md` and `docs/adr/` at repo root). See `docs/ag
 
 ### Frontend design & UI audit
 
-Before creating or editing UI templates, read `PRODUCT.md`, `DESIGN.md`, and `.agents/skills/impeccable/reference/craft-floor.md` (plus `mode-operate.md` for **SAR Board** and **Admin** screens). Review UI changes with `.agents/skills/web-design-guidelines/SKILL.md` (`file:line` HTML/A11y/HTMX/form audit) and `impeccable` (`critique`/`polish`/`harden`), alongside `code-review`.
+Before creating or editing UI templates, read `PRODUCT.md`, `DESIGN.md`, and `.agents/skills/impeccable/reference/craft-floor.md` (plus `mode-operate.md` for **SAR Board** and **Admin** screens). Review UI changes with `.agents/skills/antislop/SKILL.md` (plus `antislop-*` modules), `.agents/skills/web-design-guidelines/SKILL.md` (`file:line` HTML/A11y/HTMX/form audit), and `impeccable` (`critique`/`polish`/`harden`), alongside `code-review`.
 
 ## Verification & coding standards
 
