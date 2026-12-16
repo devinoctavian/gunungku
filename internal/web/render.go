@@ -42,6 +42,7 @@ type trailSummary struct {
 func parseTemplates() (map[string]*template.Template, error) {
 	funcs := template.FuncMap{
 		"formatIDR": formatIDR,
+		"icon":      renderIcon,
 		"hasRole": func(u *auth.Claims, roles ...string) bool {
 			if u == nil {
 				return false
