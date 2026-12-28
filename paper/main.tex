@@ -17,6 +17,7 @@
   \renewcommand{\abstractname}{Abstrak}%
   \renewcommand{\IEEEkeywordsname}{Kata Kunci}%
 }
+\renewcommand{\IEEEkeywordsname}{Kata Kunci}
 
 \begin{document}
 
@@ -31,8 +32,7 @@ devinoctavian@student.telkomuniversity.ac.id}}
 \maketitle
 
 \begin{abstract}
-% TODO Tahap 7: Ringkasan tujuan, metode, hasil terukur dari pengujian AWS, dan kesimpulan (150 sampai 220 kata).
-Abstrak akan disusun pada Tahap 7 setelah seluruh data pengujian pada klaster AWS selesai dihimpun.
+Sistem pendaftaran pendakian gunung daring rentan mengalami kelebihan alokasi kuota (overselling) saat lonjakan pemesanan serentak dan berisiko melumpuhkan pemantauan keselamatan Search and Rescue (SAR) bila berjalan pada peladen tunggal. Penelitian ini merancang, mengonfigurasi, dan mengevaluasi GunungKu menggunakan Go, HTMX, dan MariaDB InnoDB pada arsitektur high availability Amazon Web Services (AWS). Aplikasi menerapkan penguncian baris pesimistik SELECT FOR UPDATE untuk menjaga konsistensi kuota serta autentikasi stateless JSON Web Token (JWT) pada cookie HttpOnly tanpa sticky session. Infrastruktur di region ap-southeast-2 mencakup satu Application Load Balancer, empat instans EC2 Web hasil kloning Golden AMI (Ubuntu 26.04 LTS), satu instans EC2 MariaDB, dan tiga Security Group berantai. Evaluasi otomatis menghasilkan 100 dari 100 respons health check berhasil merata di keempat node dengan rata-rata latensi ping basis data internal 0,37 ms dan latensi klien 240,68 ms. Sesi stateless JWT bertahan pada 40 dari 40 permintaan terautentikasi lintas empat node tanpa pemutusan sesi. Uji konkurensi war kuota untuk 30, 60, dan 100 permintaan terhadap kuota 50 meloloskan tepat 25 pemesanan di tiap tingkat beban dengan nol overselling, nol galat server, dan kenaikan latensi rata-rata 12,0 persen. Pada uji failover Web-1, terjadi 8 galat 502 sementara selama jendela deregistrasi 28,01 detik tanpa memutus sesi JWT, lalu Web-1 pulih otomatis dalam 24,01 detik.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -100,7 +100,9 @@ Penyediaan infrastruktur dilakukan pada region \texttt{ap-southeast-2} (Sydney) 
 \caption{Konfigurasi Aturan Masuk Tiga Security Group Berantai pada AWS}
 \label{tab:sg}
 \centering
-\begin{tabular}{llllp{5.5cm}}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llllp{4.6cm}}
 \toprule
 \textbf{Nama Security Group} & \textbf{ID Security Group} & \textbf{Protokol / Port} & \textbf{Sumber (\textit{Source})} & \textbf{Fungsi Keamanan} \\
 \midrule
@@ -117,6 +119,8 @@ Penyediaan infrastruktur dilakukan pada region \texttt{ap-southeast-2} (Sydney) 
 \caption{Ringkasan Spesifikasi Instans EC2 Klaster GunungKu}
 \label{tab:nodes}
 \centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{llll}
 \toprule
 \textbf{Nama Instans} & \textbf{Tipe / OS} & \textbf{AZ} & \textbf{Peran Node} \\
@@ -170,6 +174,8 @@ Sebelum penerapan ke lingkungan awan, seluruh rangkaian pengujian integrasi loka
 \caption{Ringkasan Hasil Pengujian Distribusi Beban ALB (Skenario 1) dan Sesi Stateless JWT (Skenario 2)}
 \label{tab:exp12}
 \centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{lccccccc}
 \toprule
 \textbf{Pengujian / Metrik} & \textbf{Sukses / Total} & \textbf{Sebaran Node} & \textbf{Min (ms)} & \textbf{Avg (ms)} & \textbf{p50 (ms)} & \textbf{p95 (ms)} & \textbf{Maks (ms)} \\
@@ -198,9 +204,11 @@ Hasil pengujian konkurensi bertingkat menggunakan \texttt{cmd/loadtest} pada jal
 \caption{Hasil Uji Konkurensi War Kuota pada Jalur \texttt{gunung-putri} (\texttt{max\_quota = 50}, 2 Anggota per Pemesanan)}
 \label{tab:warkuota}
 \centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
 \begin{tabular}{lcccccccc}
 \toprule
-\textbf{Tier ($n$)} & \textbf{Tanggal Uji} & \textbf{Slot Diminta} & \textbf{201 / 409 / Err} & \textbf{Durasi} & \textbf{Min / Avg / Maks (ms)} & \textbf{Sebaran Node} & \textbf{Sisa Kuota DB} & \textbf{Total Anggota DB} \\
+\textbf{Tier ($n$)} & \textbf{Tanggal} & \textbf{Slot} & \textbf{201 / 409 / Err} & \textbf{Durasi} & \textbf{Min / Avg / Maks (ms)} & \textbf{Sebaran Node} & \textbf{Sisa DB} & \textbf{Anggota DB} \\
 \midrule
 Tier A (30) & \texttt{2026-12-29} & 60 & 25 / 5 / 0 & 304 ms & 122,51 / 273,64 / 303,39 & 7 / 8 / 7 / 8 & 0 & 50 \\
 Tier B (60) & \texttt{2026-12-30} & 120 & 25 / 35 / 0 & 310 ms & 119,90 / 285,42 / 308,29 & 15 / 14 / 16 / 15 & 0 & 50 \\
@@ -228,6 +236,8 @@ Hasil pengujian \textit{failover} dan pemulihan otomatis pada \texttt{Web-1} dir
 \caption{Ringkasan Hasil Uji Failover dan Pemulihan Otomatis Node \texttt{Web-1} (Interval Probe 1 Detik)}
 \label{tab:failover}
 \centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{lccccc}
 \toprule
 \textbf{Fase Eksperimen} & \textbf{Total Probe} & \textbf{HTTP 200 / 502} & \textbf{JWT Drop} & \textbf{Sebaran Node (200 OK)} & \textbf{Avg Latensi (ms)} \\
@@ -253,7 +263,9 @@ Pada fase pemulihan, layanan \texttt{gunungku.service} dinyalakan kembali pada $
 Meskipun hasil pengujian memvalidasi ketahanan lapisan aplikasi dan konsistensi transaksi, eksperimen ini memiliki dua keterbatasan arsitektur yang perlu dicatat secara terbuka. Pertama, seluruh lima instans EC2 masih ditempatkan pada satu \textit{Availability Zone} (\texttt{ap-southeast-2b}), sehingga toleransi kegagalan hanya melindungi dari matinya proses atau instans tunggal dan belum tahan terhadap gangguan tingkat pusat data (Multi-AZ). Kedua, lapisan penyimpanan masih bertumpu pada satu instans EC2 MariaDB (\texttt{gunungku-db}) yang menjadi titik kegagalan tunggal pada tingkat data. Untuk penerapan produksi skala nasional, pemisahan instans lintas minimal dua \textit{Availability Zone} serta peningkatan basis data ke replikasi Multi-AZ atau Amazon RDS Multi-AZ menjadi langkah lanjutan yang diperlukan.
 
 \section{Kesimpulan}
-% TODO Tahap 7: Jawaban atas tujuan dan saran pengembangan.
+Berdasarkan perancangan, konfigurasi ujung ke ujung, dan evaluasi otomatis pada klaster AWS, ketiga rumusan masalah penelitian ini telah terjawab secara terukur. Pertama, penerapan penguncian baris pesimistik \texttt{SELECT ... FOR UPDATE} pada MariaDB InnoDB yang dipadukan dengan pembatasan \textit{connection pool} ($15 \times 4 = 60 \le 120$) berhasil menjamin nol \textit{overselling} (\texttt{remaining\_quota = 0}, tepat 25 pemesanan sah, 50 anggota terkonfirmasi, dan 0 galat server) pada seluruh gelombang uji konkurensi \textit{war kuota} $n=30$, $n=60$, serta $n=100$, dengan kenaikan latensi rata-rata hanya 32,90 ms (12,0\%) hingga maksimum 368,12 ms. Kedua, topologi satu ALB, empat node EC2 Web hasil kloning \textit{Golden AMI}, satu node EC2 MariaDB, dan segmentasi tiga \textit{Security Group} berantai mampu mendistribusikan beban secara merata (24/26/25/25 pada \texttt{/health} dan 25/26/25/24 pada beban $n=100$) dengan latensi VPC internal 0,37 ms, mengalihkan trafik ke tiga node sehat saat \texttt{Web-1} dihentikan setelah jendela deregistrasi 28,01 detik, serta mengembalikan \texttt{Web-1} ke rotasi secara otomatis dalam 24,01 detik setelah dihidupkan kembali. Ketiga, autentikasi \textit{stateless} JWT HS256 pada cookie \texttt{HttpOnly} beratribut \texttt{SameSite=Lax} mempertahankan 100\% sesi terautentikasi (40/40 permintaan lintas empat node dan 0 \textit{JWT drop} selama pengujian \textit{failover}) tanpa memerlukan Redis maupun \textit{sticky session}.
+
+Pengembangan lanjutan dapat diarahkan pada tiga perbaikan konkret yang berangkat dari keterbatasan arsitektur eksperimen. Pertama, seluruh node Web perlu disebar minimal pada dua \textit{Availability Zone} (Multi-AZ) dan dipindahkan ke region terdekat dengan pengguna di Indonesia (seperti \texttt{ap-southeast-3} Jakarta) guna menekan latensi lintas region sekaligus melindungi sistem dari gangguan tingkat pusat data. Kedua, titik kegagalan tunggal pada \texttt{gunungku-db} perlu dihilangkan melalui migrasi ke replikasi MariaDB Multi-AZ atau Amazon RDS Multi-AZ, disertai pengetatan interval pemeriksaan kesehatan \textit{Target Group} menjadi 5 detik dengan ambang kegagalan 2 kali agar jendela respons \texttt{502} saat \textit{failover} menyusut di bawah 15 detik. Ketiga, penambahan \textit{Auto Scaling Group} pada musim puncak pendakian serta integrasi perangkat telemetri lapangan berbasis LoRa \cite{bianco2020, sisephaputra2026} dapat melengkapi papan kendali SAR GunungKu dengan pembaruan lokasi otomatis dari area tanpa sinyal seluler.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
