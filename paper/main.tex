@@ -78,7 +78,88 @@ Sementara itu, literatur keselamatan dan \textit{Search and Rescue} (SAR) pegunu
 Apabila dirangkum secara utuh, terlihat celah penelitian yang jelas di antara kedua rumpun studi tersebut. Sistem tiket pendakian yang ada seperti pada \cite{bahy2026} belum mengevaluasi ketahanan arsitektur multi-node di komputasi awan, perilaku penguncian pesimistik saat lonjakan pemesanan serentak, maupun pemulihan layanan ketika node gagal. Di sisi lain, penelitian SAR pegunungan \cite{bianco2020, dragulinescu2024, sisephaputra2026} berfokus pada perangkat keras komunikasi radio lapangan dan belum menyediakan papan kendali web tahan gangguan yang menyambungkan pencatatan kuota masuk, log pos pemeriksaan, dan deteksi otomatis rombongan \textit{overdue} dalam satu alur operasional. GunungKu mengisi celah integrasi tersebut dengan menyatukan manajemen kuota anti-\textit{overselling} dan papan pemantauan SAR di atas klaster AWS yang terukur secara langsung.
 
 \section{Metodologi}
-% TODO Tahap 5: Alur arsitektur, konfigurasi aplikasi/basis data/AWS, dan skenario pengujian.
+
+\subsection{Alur Perancangan dan Arsitektur Sistem}
+Sistem GunungKu dirancang sebagai arsitektur web berlapis tiga yang memisahkan penerimaan trafik publik, pemrosesan aplikasi, dan penyimpanan data relasional. Seluruh permintaan pengguna masuk melalui \textit{Application Load Balancer} (\texttt{gunungku-alb}) pada port HTTP 80, lalu diteruskan ke empat node EC2 Web (\texttt{Web-1} hingga \texttt{Web-4}) yang menjalankan layanan aplikasi Go pada port 8080. Keempat node Web tersebut terhubung melalui jaringan privat VPC ke satu instans EC2 MariaDB (\texttt{gunungku-db}, alamat IP privat \texttt{172.31.45.164}) pada port 3306, sehingga basis data tidak dapat diakses langsung dari internet publik.
+
+Pada lapisan data, skema basis data (\texttt{001\_init.sql}) terdiri atas tujuh tabel bermesin InnoDB dengan karakter set \texttt{utf8mb4}: \texttt{users}, \texttt{trails}, \texttt{checkpoints}, \texttt{daily\_quotas}, \texttt{bookings}, \texttt{booking\_members}, dan \texttt{checkpoint\_logs}. Dua indeks utama berperan langsung pada kinerja operasional. Indeks unik \texttt{uq\_daily\_quotas\_trail\_date} menjamin satu baris kuota harian per jalur dan tanggal sebagai sasaran penguncian transaksi saat pemesanan berlangsung. Sementara itu, indeks gabungan \texttt{idx\_bookings\_status\_return} pada kolom \texttt{(status, expected\_return\_at)} memungkinkan deteksi rombongan \textit{overdue} dihitung langsung saat kueri papan SAR dijalankan tanpa membutuhkan \textit{background worker} terpisah.
+
+Siklus operasional sistem berjalan dalam satu alur terpadu. Ketika pendaki mengirim formulir pendaftaran, transaksi yang berhasil segera menerbitkan tiket e-Simaksi berstatus \texttt{CONFIRMED} lengkap dengan kode pemesanan \texttt{GNK-*} dan kode QR SVG yang dirender di sisi peladen. Saat rombongan tiba di pos pendakian, petugas (\textit{ranger}) memindai kode untuk mengubah status menjadi \texttt{CLIMBING} dan menambahkan catatan lintasan pada \texttt{checkpoint\_logs}. Papan SAR memuat ulang data tiap 10 detik melalui HTMX dan secara otomatis menandai setiap rombongan aktif yang melewati batas waktu \texttt{expected\_return\_at} sebagai \textit{Overdue}. Ketika pendaki kembali ke posko dan dicatat keluar, status berubah menjadi \texttt{COMPLETED}.
+
+\subsection{Konfigurasi Aplikasi dan Basis Data}
+Server aplikasi ditulis menggunakan bahasa Go dengan router \texttt{chi}, paket standar \texttt{net/http}, serta penyajian halaman dari \texttt{html/template} dan HTMX. Penyetelan batas waktu pada objek \texttt{http.Server} (\texttt{internal/web/app.go}) disesuaikan dengan perilaku koneksi \textit{keep-alive} di belakang AWS ALB: \texttt{IdleTimeout} diatur ke 75 detik (di atas batas diam bawaan ALB sebesar 60 detik agar tidak menimbulkan koneksi putus prematur), \texttt{ReadHeaderTimeout} 10 detik, \texttt{ReadTimeout} 15 detik, dan \texttt{WriteTimeout} 30 detik. Setiap respons HTTP menyertakan header \texttt{X-GunungKu-Node} untuk menandai node EC2 yang melayani permintaan. Selain itu, endpoint \texttt{/health} disediakan bagi ALB untuk menguji keterhubungan basis data melalui \texttt{PingContext} dengan batas waktu 2 detik sekaligus mengembalikan nilai \texttt{db\_latency\_ms}.
+
+Autentikasi dikelola secara \textit{stateless} (\texttt{internal/auth/jwt.go}) memakai JSON Web Token (JWT) bertanda tangan HMAC-SHA256 (\texttt{HS256}) dengan kunci rahasia bersama \texttt{JWT\_SECRET} pada keempat node Web. Token disimpan dalam cookie \texttt{gunungku\_session} dengan atribut \texttt{Path=/}, \texttt{MaxAge=86400} detik (24 jam), \texttt{HttpOnly}, dan \texttt{SameSite=Lax}. Verifikasi tanda tangan menggunakan perbandingan waktu konstan (\texttt{hmac.Equal}), sehingga setiap node dapat mengesahkan identitas serta peran pengguna secara mandiri tanpa memerlukan Redis maupun \textit{sticky session} pada ALB.
+
+Pada sisi akses basis data (\texttt{internal/db/db.go}), setiap node aplikasi membatasi \textit{connection pool} pada \texttt{MaxOpenConns = 15}, \texttt{MaxIdleConns = 10}, dan \texttt{ConnMaxLifetime = 5} menit. Dengan empat node Web aktif, total koneksi serentak maksimum ($15 \times 4 = 60$) tetap memiliki ruang aman di bawah batas MariaDB. Berkas penyetelan MariaDB (\texttt{99-gunungku.cnf}) disesuaikan untuk instans berkapasitas RAM 1 GB dengan parameter \texttt{bind-address = 0.0.0.0}, \texttt{max\_connections = 120}, \texttt{innodb\_buffer\_pool\_size = 256M}, \texttt{innodb\_lock\_wait\_timeout = 10} detik, serta \texttt{collation-server = utf8mb4\_unicode\_ci}. Ketika permintaan pemesanan diterima, aplikasi membuka transaksi InnoDB, mengunci baris kuota harian yang dituju dengan pernyataan \texttt{SELECT ... FOR UPDATE}, memeriksa kecukupan \texttt{remaining\_quota}, mengurangi kuota secara atomik, lalu mengembalikan kode HTTP \texttt{201 Created} apabila berhasil atau \texttt{409 Conflict} bila kuota tidak mencukupi.
+
+\subsection{Konfigurasi Infrastruktur Cloud AWS}
+Penyediaan infrastruktur dilakukan pada region \texttt{ap-southeast-2} (Sydney) di dalam VPC \texttt{vpc-0b6db10e14ceb6323}. Biner aplikasi dikompilasi silang ke arsitektur \texttt{linux/amd64} (\texttt{bin/gunungku-linux}) dengan seluruh berkas migrasi SQL dan templat HTML tersemat melalui \texttt{embed.FS}, sehingga setiap instans tidak memerlukan berkas sumber maupun runtime tambahan.
+
+\begin{table*}[!t]
+\caption{Konfigurasi Aturan Masuk Tiga Security Group Berantai pada AWS}
+\label{tab:sg}
+\centering
+\begin{tabular}{llllp{5.5cm}}
+\toprule
+\textbf{Nama Security Group} & \textbf{ID Security Group} & \textbf{Protokol / Port} & \textbf{Sumber (\textit{Source})} & \textbf{Fungsi Keamanan} \\
+\midrule
+\texttt{gunungku-alb-sg} & \texttt{sg-0635dc78a918da6aa} & TCP 80 (HTTP) & \texttt{0.0.0.0/0} & Pintu masuk publik tunggal menuju \texttt{gunungku-alb} \\
+\texttt{gunungku-web-sg} & \texttt{sg-047f159f09b5a59b6} & TCP 8080 (Custom) & \texttt{gunungku-alb-sg} & Membatasi aplikasi hanya menerima trafik dari ALB \\
+ & & TCP 22 (SSH) & IP publik admin (/32) & Akses administrasi jarak jauh terbatas \\
+\texttt{gunungku-db-sg} & \texttt{sg-019cec4072e6b8820} & TCP 3306 (MySQL) & \texttt{gunungku-web-sg} & Menutup basis data dari internet; hanya dari node Web \\
+ & & TCP 22 (SSH) & IP publik admin (/32) & Akses instalasi dan audit basis data \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[!t]
+\caption{Ringkasan Spesifikasi Instans EC2 Klaster GunungKu}
+\label{tab:nodes}
+\centering
+\begin{tabular}{llll}
+\toprule
+\textbf{Nama Instans} & \textbf{Tipe / OS} & \textbf{AZ} & \textbf{Peran Node} \\
+\midrule
+\texttt{gunungku-db} & \texttt{t3.micro} / Ubuntu 24.04 & \texttt{2b} & MariaDB InnoDB \\
+\texttt{gunungku-web-1} & \texttt{t3.micro} / Ubuntu 24.04 & \texttt{2b} & Golden Node (\texttt{Web-1}) \\
+\texttt{gunungku-web-2} & \texttt{t3.micro} / Ubuntu 24.04 & \texttt{2b} & Klon AMI (\texttt{Web-2}) \\
+\texttt{gunungku-web-3} & \texttt{t3.micro} / Ubuntu 24.04 & \texttt{2b} & Klon AMI (\texttt{Web-3}) \\
+\texttt{gunungku-web-4} & \texttt{t3.micro} / Ubuntu 24.04 & \texttt{2b} & Klon AMI (\texttt{Web-4}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Segmentasi jaringan dibangun memakai tiga \textit{Security Group} berantai sebagaimana dirinci pada Tabel~\ref{tab:sg}, sedangkan daftar kelima instans EC2 dirangkum pada Tabel~\ref{tab:nodes}. Seluruh instans menggunakan tipe \texttt{t3.micro} bersistem operasi Ubuntu 24.04 LTS dan ditempatkan pada \textit{Availability Zone} \texttt{ap-southeast-2b}.
+
+Setelah \texttt{gunungku-db} terpasang dan dikonfigurasi dengan basis data \texttt{gunungku} serta akun aplikasi terbatas, biner Go dipasang pada \texttt{gunungku-web-1} sebagai layanan \texttt{systemd} (\texttt{gunungku.service}) dengan opsi \texttt{Restart=on-failure}, \texttt{RestartSec=3s}, \texttt{LimitNOFILE=65536}, dan \texttt{NoNewPrivileges=true}. Variabel lingkungan sensitif (\texttt{DB\_DSN}, \texttt{JWT\_SECRET}, \texttt{NODE\_NAME}, dan \texttt{RUN\_SEED}) disimpan pada \texttt{/etc/gunungku.env} dengan izin berkas \texttt{0600}. Pada saat layanan pertama kali berjalan di \texttt{Web-1}, flag \texttt{RUN\_SEED=true} otomatis menjalankan migrasi tujuh tabel dan mengisi data awal tiga jalur (\texttt{cibodas}, \texttt{gunung-putri}, dan \texttt{selabintana}) beserta kuota 14 hari ke depan.
+
+Setelah pemeriksaan \texttt{/health} pada \texttt{gunungku-web-1} mengembalikan HTTP 200 OK, instans tersebut dicetak menjadi citra \textit{Golden AMI} (\texttt{gunungku-web-ami}) lalu digandakan menjadi \texttt{gunungku-web-2}, \texttt{gunungku-web-3}, dan \texttt{gunungku-web-4}. Pada tahap pascakloning, variabel \texttt{NODE\_NAME} disesuaikan secara unik (\texttt{Web-1} hingga \texttt{Web-4}) dan \texttt{RUN\_SEED} dinonaktifkan (\texttt{false}) pada keempat node sebelum layanan dimulai ulang. Keempat node kemudian didaftarkan ke \textit{Target Group} \texttt{gunungku-tg} (protokol HTTP, port 8080, jalur pemeriksaan kesehatan \texttt{/health}) di belakang \texttt{gunungku-alb} bertipe \textit{Internet-facing} pada port 80. Status operasional kelima instans EC2 dan kesehatan target pada AWS Console ditunjukkan pada Gambar~\ref{fig:aws-ec2} dan Gambar~\ref{fig:aws-tg}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/aws-ec2-instances.png}
+\caption{Daftar lima instans EC2 GunungKu (satu node MariaDB dan empat node Web) yang aktif pada region \texttt{ap-southeast-2}.}
+\label{fig:aws-ec2}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/aws-target-group-healthy.png}
+\caption{Status \textit{Target Group} \texttt{gunungku-tg} pada AWS Console yang menampilkan empat node Web berstatus \textit{Healthy} di belakang \texttt{gunungku-alb}.}
+\label{fig:aws-tg}
+\end{figure}
+
+\subsection{Skenario Pengujian}
+Sebelum evaluasi cloud, seluruh logika aplikasi dan isolasi transaksi diverifikasi terlebih dahulu secara lokal melalui rangkaian pengujian integrasi Go (\texttt{go test -p 1 ./...}) terhadap basis data uji MariaDB/MySQL InnoDB yang mencakup 24 kasus uji, termasuk simulasi perebutan kuota oleh banyak \textit{goroutine} paralel. Setelah seluruh node AWS berstatus \textit{Healthy}, empat skenario pengujian otomatis dijalankan langsung terhadap titik akhir publik \texttt{gunungku-alb-1597532021.ap-southeast-2.elb.amazonaws.com}:
+
+Skenario pertama menguji distribusi beban ALB dan latensi pemeriksaan kesehatan dengan mengirim 100 permintaan berurutan \texttt{GET /health} memakai header \texttt{Connection: close}. Penggunaan \texttt{Connection: close} memastikan setiap permintaan membuka sambungan TCP baru sehingga pola pembagian beban antar node pada header \texttt{X-GunungKu-Node} dapat diamati secara objektif tanpa bias koneksi \textit{keep-alive}. Metrik yang dicatat meliputi persentase keberhasilan, sebaran jumlah permintaan per node, latensi pulang-pergi dari klien di Indonesia ke region Sydney, serta nilai \texttt{db\_latency\_ms} di dalam VPC.
+
+Skenario kedua mengevaluasi kelangsungan sesi autentikasi \textit{stateless} JWT lintas node. Skrip pengujian melakukan login satu kali melalui \texttt{POST /login} menggunakan akun administrator untuk menangkap cookie \texttt{gunungku\_session}, lalu mengirim 40 permintaan \texttt{GET /admin/health} dengan \texttt{Connection: close} tanpa mengikuti pengalihan otomatis (\textit{no redirect}). Keberhasilan diukur dari rasio respons HTTP \texttt{200 OK}, ketiadaan pengalihan ke halaman login (\texttt{302}/\texttt{303}/\texttt{401}), dan jumlah node berbeda yang melayani sesi yang sama.
+
+Skenario ketiga menguji ketahanan transaksi \textit{war kuota} melalui utilitas CLI \texttt{cmd/loadtest} terhadap jalur \texttt{gunung-putri} yang memiliki kapasitas \texttt{max\_quota = 50} dengan 2 anggota per pemesanan (batas sah maksimum 25 pemesanan). Pengujian dibagi ke dalam tiga tingkat beban pada tiga tanggal berbeda yang belum terpakai: Tier A ($n=30$, 60 slot diminta, tanggal \texttt{2026-12-29}), Tier B ($n=60$, 120 slot diminta, \texttt{2026-12-30}), dan Tier C ($n=100$, 200 slot diminta, \texttt{2026-12-31}). Selesai seluruh tingkat beban, dilakukan kueri audit baca-saja langsung pada tabel \texttt{daily\_quotas} dan \texttt{bookings} di \texttt{gunungku-db} untuk memverifikasi kondisi akhir \texttt{remaining\_quota = 0} dan jumlah anggota terkonfirmasi tepat 50.
+
+Skenario keempat menguji perilaku \textit{failover} dan pemulihan otomatis node dengan menjalankan \textit{probe} terautentikasi \texttt{GET /admin/health} berinterval 1 detik dalam empat fase. Fase \textit{baseline} menjalankan 12 \textit{probe} ketika keempat node aktif. Selanjutnya gangguan disuntikkan dengan menghentikan layanan \texttt{gunungku.service} pada \texttt{Web-1} melalui SSH. Observasi \textit{failover} berlangsung selama 45 detik untuk mencatat jumlah serta rentang waktu respons gagal sementara selama ALB mengeluarkan \texttt{Web-1} dari rotasi, sekaligus memeriksa apakah terjadi pemutusan sesi JWT. Terakhir, pada fase pemulihan layanan \texttt{gunungku.service} dihidupkan kembali dan \textit{probe} dilanjutkan hingga \texttt{Web-1} lulus pemeriksaan kesehatan ALB dan kembali melayani permintaan \texttt{200 OK}.
 
 \section{Hasil dan Analisis}
 % TODO Tahap 6: Data hasil pengujian lokal dan AWS beserta pembahasan teknis.
