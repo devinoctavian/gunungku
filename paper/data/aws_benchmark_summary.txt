@@ -1,0 +1,36 @@
+GunungKu Live AWS Benchmark Summary
+ALB Endpoint : http://gunungku-alb-1597532021.ap-southeast-2.elb.amazonaws.com
+Region       : ap-southeast-2 (Sydney)
+Started (UTC): 2026-12-28T20:29:33.100762+00:00
+Ended   (UTC): 2026-12-28T20:31:55.938460+00:00
+
+=== Experiment 1: ALB Load Balancing (100x GET /health, Connection: close) ===
+Success 200  : 100/100 (errors=0)
+Nodes        : {'Web-1': 24, 'Web-2': 26, 'Web-3': 25, 'Web-4': 25}
+Client (ms)  : {'count': 100, 'min': 225.03, 'avg': 240.68, 'p50': 240.77, 'p95': 253.33, 'max': 328.52}
+DB Ping (ms) : {'count': 100, 'min': 0.24, 'avg': 0.37, 'p50': 0.37, 'p95': 0.45, 'max': 0.83}
+
+=== Experiment 2: Stateless JWT Across Nodes (40x GET /admin/health) ===
+Login Status : 303 (node=Web-1)
+Cookie Meta  : name=gunungku_session attrs=['Path=/', 'Max-Age=86400', 'HttpOnly', 'SameSite=Lax']
+Statuses     : {'200': 40}
+Nodes        : {'Web-1': 10, 'Web-2': 10, 'Web-3': 10, 'Web-4': 10}
+Latency (ms) : {'count': 40, 'min': 340.13, 'avg': 355.02, 'p50': 353.45, 'p95': 369.8, 'max': 414.11}
+
+=== Experiment 3: War-Kuota Concurrency (gunung-putri, max_quota=50, members=2) ===
+Tier A (n=30, date=2026-12-29): 201=25 409=5 err=0 dur=304ms lat(min/avg/max)=122.51/273.64/303.39 ms nodes={'Web-1': 7, 'Web-2': 8, 'Web-3': 7, 'Web-4': 8}
+Tier B (n=60, date=2026-12-30): 201=25 409=35 err=0 dur=310ms lat(min/avg/max)=119.9/285.42/308.29 ms nodes={'Web-1': 15, 'Web-2': 14, 'Web-3': 16, 'Web-4': 15}
+Tier C (n=100, date=2026-12-31): 201=25 409=75 err=0 dur=370ms lat(min/avg/max)=122.8/306.54/368.12 ms nodes={'Web-1': 25, 'Web-2': 26, 'Web-3': 25, 'Web-4': 24}
+DB Integrity Verification:
+  2026-12-29: max=50 remaining=0 bookings=25 sum_members=50 zero_overselling=True
+  2026-12-30: max=50 remaining=0 bookings=25 sum_members=50 zero_overselling=True
+  2026-12-31: max=50 remaining=0 bookings=25 sum_members=50 zero_overselling=True
+
+=== Experiment 4: Node Failover & Recovery (Web-1 stop -> recover) ===
+Stop RC      : 0 at t=13.46s (2026-12-28T20:30:32.301680+00:00)
+Start RC     : 0 at t=60.26s (2026-12-28T20:31:19.100726+00:00)
+Baseline     : {'total_probes': 12, 'status_counts': {'200': 12}, 'jwt_drops': 0, 'node_distribution': {'Web-1': 3, 'Web-2': 2, 'Web-3': 3, 'Web-4': 4}, 'latency_ms': {'count': 12, 'min': 341.4, 'avg': 356.4, 'p50': 357.83, 'p95': 368.79, 'max': 369.02}, 'non_200_events': []}
+Failover     : {'total_probes': 45, 'status_counts': {'200': 37, '502': 8}, 'jwt_drops': 0, 'node_distribution': {'Web-2': 13, 'Web-3': 13, 'Web-4': 11}, 'latency_ms': {'count': 37, 'min': 338.16, 'avg': 353.37, 'p50': 352.81, 'p95': 369.13, 'max': 371.87}, 'non_200_events': [{'phase': 'failover', 't_sec': 15.46, 'ts_utc': '2026-12-28T20:30:34.302548+00:00', 'status': 502, 'node': 'none', 'latency_ms': 276.97, 'error': None}, {'phase': 'failover', 't_sec': 16.46, 'ts_utc': '2026-12-28T20:30:35.303017+00:00', 'status': 502, 'node': 'none', 'latency_ms': 229.24, 'error': None}, {'phase': 'failover', 't_sec': 23.47, 'ts_utc': '2026-12-28T20:30:42.306828+00:00', 'status': 502, 'node': 'none', 'latency_ms': 260.44, 'error': None}, {'phase': 'failover', 't_sec': 25.47, 'ts_utc': '2026-12-28T20:30:44.308048+00:00', 'status': 502, 'node': 'none', 'latency_ms': 235.54, 'error': None}, {'phase': 'failover', 't_sec': 31.47, 'ts_utc': '2026-12-28T20:30:50.311054+00:00', 'status': 502, 'node': 'none', 'latency_ms': 242.62, 'error': None}, {'phase': 'failover', 't_sec': 32.47, 'ts_utc': '2026-12-28T20:30:51.311449+00:00', 'status': 502, 'node': 'none', 'latency_ms': 257.22, 'error': None}, {'phase': 'failover', 't_sec': 37.47, 'ts_utc': '2026-12-28T20:30:56.312989+00:00', 'status': 502, 'node': 'none', 'latency_ms': 252.06, 'error': None}, {'phase': 'failover', 't_sec': 41.47, 'ts_utc': '2026-12-28T20:31:00.314689+00:00', 'status': 502, 'node': 'none', 'latency_ms': 240.31, 'error': None}]}
+Recovery     : {'total_probes': 36, 'status_counts': {'200': 36}, 'jwt_drops': 0, 'node_distribution': {'Web-1': 3, 'Web-2': 11, 'Web-3': 9, 'Web-4': 13}, 'latency_ms': {'count': 36, 'min': 338.7, 'avg': 354.37, 'p50': 355.1, 'p95': 374.89, 'max': 375.57}, 'non_200_events': []}
+Web-1 Rejoin : +24.01s after start (hits=3)
+Web-1 Final  : active
