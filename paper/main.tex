@@ -140,19 +140,19 @@ Setelah \texttt{gunungku-db} terpasang dan dikonfigurasi dengan basis data \text
 
 Setelah pemeriksaan \texttt{/health} pada \texttt{gunungku-web-1} mengembalikan HTTP 200 OK, instans tersebut dicetak menjadi citra \textit{Golden AMI} (\texttt{gunungku-web-ami}) lalu digandakan menjadi \texttt{gunungku-web-2}, \texttt{gunungku-web-3}, dan \texttt{gunungku-web-4}. Pada tahap pascakloning, variabel \texttt{NODE\_NAME} disesuaikan secara unik (\texttt{Web-1} hingga \texttt{Web-4}) dan \texttt{RUN\_SEED} dinonaktifkan (\texttt{false}) pada keempat node sebelum layanan dimulai ulang. Keempat node kemudian didaftarkan ke \textit{Target Group} \texttt{gunungku-tg} (protokol HTTP, port 8080, jalur pemeriksaan kesehatan \texttt{/health}) di belakang \texttt{gunungku-alb} bertipe \textit{Internet-facing} pada port 80. Status operasional kelima instans EC2 dan kesehatan target pada AWS Console ditunjukkan pada Gambar~\ref{fig:aws-ec2} dan Gambar~\ref{fig:aws-tg}.
 
-\begin{figure}[!t]
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=\columnwidth]{figures/aws-ec2-instances.png}
+\includegraphics[width=0.95\textwidth]{figures/aws-ec2-instances.png}
 \caption{Daftar lima instans EC2 GunungKu (satu node MariaDB dan empat node Web) yang aktif pada region \texttt{ap-southeast-2}.}
 \label{fig:aws-ec2}
-\end{figure}
+\end{figure*}
 
-\begin{figure}[!t]
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=\columnwidth]{figures/aws-target-group-healthy.png}
+\includegraphics[width=0.95\textwidth]{figures/aws-target-group-healthy.png}
 \caption{Status \textit{Target Group} \texttt{gunungku-tg} pada AWS Console yang menampilkan empat node Web berstatus \textit{Healthy} di belakang \texttt{gunungku-alb}.}
 \label{fig:aws-tg}
-\end{figure}
+\end{figure*}
 
 \subsection{Skenario Pengujian}
 Sebelum evaluasi cloud, seluruh logika aplikasi dan isolasi transaksi diverifikasi terlebih dahulu secara lokal melalui rangkaian pengujian integrasi Go (\texttt{go test -p 1 ./...}) terhadap basis data uji MariaDB/MySQL InnoDB yang mencakup 24 kasus uji, termasuk simulasi perebutan kuota oleh banyak \textit{goroutine} paralel. Setelah seluruh node AWS berstatus \textit{Healthy}, empat skenario pengujian otomatis dijalankan langsung terhadap titik akhir publik \texttt{gunungku-alb-1597532021.ap-southeast-2.elb.amazonaws.com}:
