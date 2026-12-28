@@ -46,7 +46,7 @@ Permasalahan tidak berhenti pada logika pemesanan saja. Ketika aplikasi pendafta
 
 Tujuan penelitian ini adalah merancang, mengonfigurasi secara menyeluruh dari lapisan kode aplikasi hingga infrastruktur komputasi awan, serta mengevaluasi kinerja sistem GunungKu (\textit{Smart Simaksi and SAR Tracker}). Sistem dibangun dengan memadukan bahasa Go dan HTMX pada sisi aplikasi serta MariaDB InnoDB pada sisi penyimpanan data, lalu ditempatkan di atas topologi \textit{high availability} Amazon Web Services (AWS) yang terdiri atas satu \textit{Application Load Balancer} (ALB), empat instans EC2 Web, dan satu instans EC2 MariaDB \cite{khan2026, suseno2026}. Pemilihan Go didasarkan pada efisiensinya menangani banyak koneksi serentak dengan pemakaian memori yang rendah dibanding runtime lain yang lebih berat \cite{kamarudin2026}. Evaluasi sistem diarahkan pada tiga aspek terukur, yaitu integritas kuota di bawah simulasi lonjakan transaksi serentak, pemerataan distribusi permintaan beserta respons \textit{failover} di belakang ALB, serta kelangsungan sesi autentikasi pengguna saat node layanan berganti.
 
-Untuk mendukung proses implementasi dan pengujian, lingkungan pengembangan disiapkan menggunakan Go dengan pustaka \textit{routing} \texttt{chi}, server standar \texttt{net/http}, templat HTML bawaan (\texttt{html/template}), dan HTMX untuk pembaruan antarmuka sebagian tanpa kerangka kerja JavaScript sisi klien yang kompleks. Penyimpanan data memanfaatkan MariaDB 11.4 bermesin InnoDB dengan penguncian baris pesimistik (\texttt{SELECT ... FOR UPDATE}) guna menjaga konsistensi kuota harian, sementara autentikasi dikelola melalui JSON Web Token (JWT) HS256 yang disimpan pada cookie \texttt{HttpOnly} bersifat \textit{stateless}. Pada sisi infrastruktur awan, seluruh node menggunakan sistem operasi Ubuntu 24.04 LTS di atas AWS EC2 yang dipisahkan oleh tiga \textit{Security Group} berantai (ALB, Web, dan basis data). Layanan aplikasi dijalankan melalui \texttt{systemd} dan digandakan ke empat node menggunakan pola \textit{Golden AMI} agar konfigurasi setiap peladen identik. Seluruh skenario uji beban dijalankan secara terotomasi memakai utilitas \texttt{cmd/loadtest} untuk merekam rasio keberhasilan transaksi, latensi, serta distribusi identitas node dari header \texttt{X-GunungKu-Node}.
+Untuk mendukung proses implementasi dan pengujian, lingkungan pengembangan disiapkan menggunakan Go dengan pustaka \textit{routing} \texttt{chi}, server standar \texttt{net/http}, templat HTML bawaan (\texttt{html/template}), dan HTMX untuk pembaruan antarmuka sebagian tanpa kerangka kerja JavaScript sisi klien yang kompleks. Penyimpanan data memanfaatkan MariaDB 11.4 bermesin InnoDB dengan penguncian baris pesimistik (\texttt{SELECT ... FOR UPDATE}) guna menjaga konsistensi kuota harian, sementara autentikasi dikelola melalui JSON Web Token (JWT) HS256 yang disimpan pada cookie \texttt{HttpOnly} bersifat \textit{stateless}. Pada sisi infrastruktur awan, seluruh node menggunakan sistem operasi Ubuntu 26.04 LTS di atas AWS EC2 yang dipisahkan oleh tiga \textit{Security Group} berantai (ALB, Web, dan basis data). Layanan aplikasi dijalankan melalui \texttt{systemd} dan digandakan ke empat node menggunakan pola \textit{Golden AMI} agar konfigurasi setiap peladen identik. Seluruh skenario uji beban dijalankan secara terotomasi memakai utilitas \texttt{cmd/loadtest} untuk merekam rasio keberhasilan transaksi, latensi, serta distribusi identitas node dari header \texttt{X-GunungKu-Node}.
 
 \section{Tinjauan Pustaka}
 
@@ -121,16 +121,16 @@ Penyediaan infrastruktur dilakukan pada region \texttt{ap-southeast-2} (Sydney) 
 \toprule
 \textbf{Nama Instans} & \textbf{Tipe / OS} & \textbf{AZ} & \textbf{Peran Node} \\
 \midrule
-\texttt{gunungku-db} & \texttt{t3.micro} / Ubuntu 24.04 & \texttt{2b} & MariaDB InnoDB \\
-\texttt{gunungku-web-1} & \texttt{t3.micro} / Ubuntu 24.04 & \texttt{2b} & Golden Node (\texttt{Web-1}) \\
-\texttt{gunungku-web-2} & \texttt{t3.micro} / Ubuntu 24.04 & \texttt{2b} & Klon AMI (\texttt{Web-2}) \\
-\texttt{gunungku-web-3} & \texttt{t3.micro} / Ubuntu 24.04 & \texttt{2b} & Klon AMI (\texttt{Web-3}) \\
-\texttt{gunungku-web-4} & \texttt{t3.micro} / Ubuntu 24.04 & \texttt{2b} & Klon AMI (\texttt{Web-4}) \\
+\texttt{gunungku-db} & \texttt{t3.micro} / Ubuntu 26.04 & \texttt{2b} & MariaDB InnoDB \\
+\texttt{gunungku-web-1} & \texttt{t3.micro} / Ubuntu 26.04 & \texttt{2b} & Golden Node (\texttt{Web-1}) \\
+\texttt{gunungku-web-2} & \texttt{t3.micro} / Ubuntu 26.04 & \texttt{2b} & Klon AMI (\texttt{Web-2}) \\
+\texttt{gunungku-web-3} & \texttt{t3.micro} / Ubuntu 26.04 & \texttt{2b} & Klon AMI (\texttt{Web-3}) \\
+\texttt{gunungku-web-4} & \texttt{t3.micro} / Ubuntu 26.04 & \texttt{2b} & Klon AMI (\texttt{Web-4}) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Segmentasi jaringan dibangun memakai tiga \textit{Security Group} berantai sebagaimana dirinci pada Tabel~\ref{tab:sg}, sedangkan daftar kelima instans EC2 dirangkum pada Tabel~\ref{tab:nodes}. Seluruh instans menggunakan tipe \texttt{t3.micro} bersistem operasi Ubuntu 24.04 LTS dan ditempatkan pada \textit{Availability Zone} \texttt{ap-southeast-2b}.
+Segmentasi jaringan dibangun memakai tiga \textit{Security Group} berantai sebagaimana dirinci pada Tabel~\ref{tab:sg}, sedangkan daftar kelima instans EC2 dirangkum pada Tabel~\ref{tab:nodes}. Seluruh instans menggunakan tipe \texttt{t3.micro} bersistem operasi Ubuntu 26.04 LTS dan ditempatkan pada \textit{Availability Zone} \texttt{ap-southeast-2b}.
 
 Setelah \texttt{gunungku-db} terpasang dan dikonfigurasi dengan basis data \texttt{gunungku} serta akun aplikasi terbatas, biner Go dipasang pada \texttt{gunungku-web-1} sebagai layanan \texttt{systemd} (\texttt{gunungku.service}) dengan opsi \texttt{Restart=on-failure}, \texttt{RestartSec=3s}, \texttt{LimitNOFILE=65536}, dan \texttt{NoNewPrivileges=true}. Variabel lingkungan sensitif (\texttt{DB\_DSN}, \texttt{JWT\_SECRET}, \texttt{NODE\_NAME}, dan \texttt{RUN\_SEED}) disimpan pada \texttt{/etc/gunungku.env} dengan izin berkas \texttt{0600}. Pada saat layanan pertama kali berjalan di \texttt{Web-1}, flag \texttt{RUN\_SEED=true} otomatis menjalankan migrasi tujuh tabel dan mengisi data awal tiga jalur (\texttt{cibodas}, \texttt{gunung-putri}, dan \texttt{selabintana}) beserta kuota 14 hari ke depan.
 
