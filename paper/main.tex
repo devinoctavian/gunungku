@@ -1,0 +1,66 @@
+\documentclass[conference,a4paper]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\addto\captionsindonesian{%
+  \renewcommand{\figurename}{Gambar}%
+  \renewcommand{\tablename}{Tabel}%
+  \renewcommand{\refname}{DAFTAR PUSTAKA}%
+  \renewcommand{\abstractname}{Abstrak}%
+  \renewcommand{\IEEEkeywordsname}{Kata Kunci}%
+}
+
+\begin{document}
+
+\title{Perancangan dan Evaluasi Arsitektur High Availability Sistem Manajemen Kuota Pendakian dan Keselamatan Gunung Berbasis Go, HTMX, dan MariaDB pada AWS}
+
+\author{\IEEEauthorblockN{Devin Octavian}
+\IEEEauthorblockA{\textit{Program Studi S1 Sistem Informasi (NIM: 102022430024)}\\
+\textit{Telkom University}\\
+Bandung, Indonesia\\
+devinoctavian@student.telkomuniversity.ac.id}}
+
+\maketitle
+
+\begin{abstract}
+% TODO Tahap 7: Ringkasan tujuan, metode, hasil terukur dari pengujian AWS, dan kesimpulan (150 sampai 220 kata).
+Abstrak akan disusun pada Tahap 7 setelah seluruh data pengujian pada klaster AWS selesai dihimpun.
+\end{abstract}
+
+\begin{IEEEkeywords}
+high availability, application load balancer, penguncian pesimistik, stateless JWT, sistem informasi pendakian
+\end{IEEEkeywords}
+
+\section{Pendahuluan}
+Pengelolaan pendakian gunung di kawasan konservasi membutuhkan keseimbangan antara pembatasan jumlah pengunjung dan kesiapsiagaan keselamatan di lapangan. Melalui mekanisme Surat Izin Masuk Kawasan Konservasi (Simaksi), pengelola menetapkan batas kuota harian pada setiap jalur untuk menjaga kelestarian ekosistem sekaligus memudahkan pengendalian arus pendaki \cite{darby2026}. Pada praktiknya, pembukaan pendaftaran daring untuk jalur populer memicu lonjakan akses secara serentak dalam waktu singkat. Pola akses seperti ini rawan menimbulkan kelebihan alokasi kuota (\textit{overselling}) apabila sistem masih dicatat secara manual atau tidak menerapkan isolasi transaksi basis data yang memadai saat beberapa permintaan masuk bersamaan \cite{bahy2026, meena2026}. Di sisi operasional keselamatan, keterlambatan mengenali rombongan yang melewati jadwal turun (\textit{overdue}) juga memperlambat koordinasi petugas pos dan tim \textit{Search and Rescue} (SAR) dalam menentukan prioritas pencarian \cite{bianco2020, dragulinescu2024}.
+
+Permasalahan tidak berhenti pada logika pemesanan saja. Ketika aplikasi pendaftaran dan pemantauan SAR dijalankan di atas satu peladen tunggal, kegagalan satu mesin langsung memutus kedua layanan sekaligus. Menambah jumlah peladen web di belakang penyeimbang beban memang mengurangi risiko titik kegagalan tunggal tersebut, namun memunculkan dua persoalan teknis baru. Pertama, permintaan pemesanan dari peladen web yang berbeda tetap berebut baris kuota yang sama pada basis data, sehingga risiko \textit{race condition} dan duplikasi alokasi kuota harus dikendalikan pada tingkat transaksi \cite{meena2026, supandi2026}. Kedua, mekanisme sesi bawaan yang menyimpan data login di memori masing-masing peladen mengharuskan penggunaan \textit{sticky session} atau penyimpanan sesi terpusat agar pengguna tidak keluar dari sesi saat permintaan berpindah node \cite{andrushchak2026, shikhverdiyev2024}. Berdasarkan kondisi tersebut, penelitian ini menjawab tiga rumusan masalah: bagaimana mencegah terjadinya \textit{overselling} kuota jalur saat beban pemesanan tinggi, bagaimana merancang arsitektur multi-node pada AWS yang mampu mendistribusikan beban serta mempertahankan layanan saat terjadi gangguan node, dan bagaimana menjaga keutuhan sesi autentikasi lintas peladen tanpa ketergantungan pada \textit{sticky session}.
+
+Tujuan penelitian ini adalah merancang, mengonfigurasi secara menyeluruh dari lapisan kode aplikasi hingga infrastruktur komputasi awan, serta mengevaluasi kinerja sistem GunungKu (\textit{Smart Simaksi and SAR Tracker}). Sistem dibangun dengan memadukan bahasa Go dan HTMX pada sisi aplikasi serta MariaDB InnoDB pada sisi penyimpanan data, lalu ditempatkan di atas topologi \textit{high availability} Amazon Web Services (AWS) yang terdiri atas satu \textit{Application Load Balancer} (ALB), empat instans EC2 Web, dan satu instans EC2 MariaDB \cite{khan2026, suseno2026}. Pemilihan Go didasarkan pada efisiensinya menangani banyak koneksi serentak dengan pemakaian memori yang rendah dibanding runtime lain yang lebih berat \cite{kamarudin2026}. Evaluasi sistem diarahkan pada tiga aspek terukur, yaitu integritas kuota di bawah simulasi lonjakan transaksi serentak, pemerataan distribusi permintaan beserta respons \textit{failover} di belakang ALB, serta kelangsungan sesi autentikasi pengguna saat node layanan berganti.
+
+Untuk mendukung proses implementasi dan pengujian, lingkungan pengembangan disiapkan menggunakan Go dengan pustaka \textit{routing} \texttt{chi}, server standar \texttt{net/http}, templat HTML bawaan (\texttt{html/template}), dan HTMX untuk pembaruan antarmuka sebagian tanpa kerangka kerja JavaScript sisi klien yang kompleks. Penyimpanan data memanfaatkan MariaDB 11.4 bermesin InnoDB dengan penguncian baris pesimistik (\texttt{SELECT ... FOR UPDATE}) guna menjaga konsistensi kuota harian, sementara autentikasi dikelola melalui JSON Web Token (JWT) HS256 yang disimpan pada cookie \texttt{HttpOnly} bersifat \textit{stateless}. Pada sisi infrastruktur awan, seluruh node menggunakan sistem operasi Ubuntu 24.04 LTS di atas AWS EC2 yang dipisahkan oleh tiga \textit{Security Group} berantai (ALB, Web, dan basis data). Layanan aplikasi dijalankan melalui \texttt{systemd} dan digandakan ke empat node menggunakan pola \textit{Golden AMI} agar konfigurasi setiap peladen identik. Seluruh skenario uji beban dijalankan secara terotomasi memakai utilitas \texttt{cmd/loadtest} untuk merekam rasio keberhasilan transaksi, latensi, serta distribusi identitas node dari header \texttt{X-GunungKu-Node}.
+
+\section{Tinjauan Pustaka}
+% TODO Tahap 4: Penulisan Bab II berbasis referensi terverifikasi di references.bib.
+
+\section{Metodologi}
+% TODO Tahap 5: Alur arsitektur, konfigurasi aplikasi/basis data/AWS, dan skenario pengujian.
+
+\section{Hasil dan Analisis}
+% TODO Tahap 6: Data hasil pengujian lokal dan AWS beserta pembahasan teknis.
+
+\section{Kesimpulan}
+% TODO Tahap 7: Jawaban atas tujuan dan saran pengembangan.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
