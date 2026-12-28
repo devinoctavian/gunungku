@@ -162,7 +162,95 @@ Skenario ketiga menguji ketahanan transaksi \textit{war kuota} melalui utilitas 
 Skenario keempat menguji perilaku \textit{failover} dan pemulihan otomatis node dengan menjalankan \textit{probe} terautentikasi \texttt{GET /admin/health} berinterval 1 detik dalam empat fase. Fase \textit{baseline} menjalankan 12 \textit{probe} ketika keempat node aktif. Selanjutnya gangguan disuntikkan dengan menghentikan layanan \texttt{gunungku.service} pada \texttt{Web-1} melalui SSH. Observasi \textit{failover} berlangsung selama 45 detik untuk mencatat jumlah serta rentang waktu respons gagal sementara selama ALB mengeluarkan \texttt{Web-1} dari rotasi, sekaligus memeriksa apakah terjadi pemutusan sesi JWT. Terakhir, pada fase pemulihan layanan \texttt{gunungku.service} dihidupkan kembali dan \textit{probe} dilanjutkan hingga \texttt{Web-1} lulus pemeriksaan kesehatan ALB dan kembali melayani permintaan \texttt{200 OK}.
 
 \section{Hasil dan Analisis}
-% TODO Tahap 6: Data hasil pengujian lokal dan AWS beserta pembahasan teknis.
+
+\subsection{Verifikasi Fungsional Lokal dan Distribusi Beban ALB}
+Sebelum penerapan ke lingkungan awan, seluruh rangkaian pengujian integrasi lokal pada repositori GunungKu (\texttt{go test -p 1 ./...}) terhadap basis data uji MariaDB/MySQL InnoDB berhasil meloloskan 24 dari 24 kasus uji tanpa galat. Pengujian tersebut mencakup alur pemesanan e-Simaksi, pembuatan kode QR SVG di sisi peladen, pencatatan pos pemeriksaan, deteksi status \textit{overdue} berbasis kueri, pembatasan akses berbasis peran, serta simulasi balapan \textit{goroutine} paralel pada satu baris kuota harian.
+
+\begin{table*}[!t]
+\caption{Ringkasan Hasil Pengujian Distribusi Beban ALB (Skenario 1) dan Sesi Stateless JWT (Skenario 2)}
+\label{tab:exp12}
+\centering
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Pengujian / Metrik} & \textbf{Sukses / Total} & \textbf{Sebaran Node} & \textbf{Min (ms)} & \textbf{Avg (ms)} & \textbf{p50 (ms)} & \textbf{p95 (ms)} & \textbf{Maks (ms)} \\
+\midrule
+Skenario 1: \texttt{/health} (klien) & 100 / 100 & 24 / 26 / 25 / 25 & 225,03 & 240,68 & 240,77 & 253,33 & 328,52 \\
+Skenario 1: \textit{ping} DB (VPC) & 100 / 100 & 24 / 26 / 25 / 25 & 0,24 & 0,37 & 0,37 & 0,45 & 0,83 \\
+Skenario 2: \texttt{/admin/health} (JWT) & 40 / 40 & 10 / 10 / 10 / 10 & 340,13 & 355,02 & 353,45 & 369,80 & 414,11 \\
+\bottomrule
+\multicolumn{8}{l}{\footnotesize Keterangan urutan sebaran node: \texttt{Web-1} / \texttt{Web-2} / \texttt{Web-3} / \texttt{Web-4}.}
+\end{tabular}
+\end{table*}
+
+Hasil pengujian langsung pada klaster AWS untuk Skenario 1 dan Skenario 2 dirangkum pada Tabel~\ref{tab:exp12}. Pada 100 permintaan berurutan \texttt{GET /health} dengan header \texttt{Connection: close}, seluruh permintaan mengembalikan kode HTTP \texttt{200 OK} tanpa satu pun kegagalan. Distribusi lalu lintas terbagi sangat merata pada keempat node Web (\texttt{Web-1}: 24, \texttt{Web-2}: 26, \texttt{Web-3}: 25, \texttt{Web-4}: 25), dengan simpangan maksimum hanya satu permintaan dari titik ideal 25 permintaan per node.
+
+Pemisahan metrik latensi memperlihatkan bahwa sebagian besar waktu respons yang dirasakan pengguna berasal dari jarak jaringan lintas region, bukan dari beban aplikasi maupun basis data. Rata-rata latensi pulang-pergi dari klien di Indonesia menuju region \texttt{ap-southeast-2} (Sydney) tercatat 240,68 ms (p95 sebesar 253,33 ms), sedangkan waktu \textit{ping} internal dari node EC2 Web menuju \texttt{gunungku-db} di dalam jaringan VPC hanya rata-rata 0,37 ms (rentang 0,24--0,83 ms). Angka ini menunjukkan bahwa komunikasi internal aplikasi terhadap MariaDB sangat ringan dan penempatan server di region terdekat dengan pengguna akhir (seperti \texttt{ap-southeast-3} Jakarta) berpotensi memangkas latensi akses secara langsung.
+
+\subsection{Ketahanan Sesi Autentikasi Stateless JWT Lintas Node}
+Pada Skenario 2, proses login melalui \texttt{POST /login} menghasilkan status \texttt{303} yang dilayani oleh \texttt{Web-1} dan menerbitkan cookie \texttt{gunungku\_session} dengan atribut \texttt{Path=/}, \texttt{Max-Age=86400}, \texttt{HttpOnly}, serta \texttt{SameSite=Lax}. Ketika cookie yang sama dikirimkan pada 40 permintaan \texttt{GET /admin/health} berikutnya dengan \texttt{Connection: close}, seluruh 40 permintaan kembali berstatus \texttt{200 OK} tanpa satu pun pengalihan ke halaman login maupun kegagalan verifikasi. Keempat node melayani jumlah permintaan yang sama persis, yaitu masing-masing 10 permintaan.
+
+Rata-rata latensi halaman \texttt{/admin/health} sebesar 355,02 ms (selisih 114,34 ms di atas \texttt{/health}) mencerminkan pekerjaan tambahan berupa verifikasi tanda tangan HS256, kueri agregasi basis data, dan \textit{rendering} penuh templat HTML di sisi peladen. Hasil ini sejalan dengan kajian Andrushchak dan Kupyra \cite{andrushchak2026} serta Shikhverdiyev dkk. \cite{shikhverdiyev2024}: penyimpanan token JWT pada cookie \texttt{HttpOnly} yang diverifikasi secara \textit{stateless} di tiap peladen menjaga keutuhan sesi saat permintaan berpindah node tanpa memerlukan Redis maupun konfigurasi \textit{sticky session} pada ALB.
+
+\subsection{Hasil Uji Konkurensi War Kuota dan Integritas Basis Data}
+Hasil pengujian konkurensi bertingkat menggunakan \texttt{cmd/loadtest} pada jalur \texttt{gunung-putri} (\texttt{max\_quota = 50}, 2 anggota per pemesanan) ditampilkan pada Tabel~\ref{tab:warkuota} dan divisualisasikan pada Gambar~\ref{fig:chart-warkuota}. Pada seluruh tingkat beban (60, 120, hingga 200 slot diminta secara serentak), jumlah pemesanan yang berhasil dibuat (\texttt{201 Created}) selalu berhenti tepat pada 25 transaksi. Kelebihan permintaan ditolak secara rapi dengan kode \texttt{409 Conflict} (berturut-turut 5, 35, dan 75 permintaan) tanpa satu pun galat server (\texttt{0 Error}).
+
+\begin{table*}[!t]
+\caption{Hasil Uji Konkurensi War Kuota pada Jalur \texttt{gunung-putri} (\texttt{max\_quota = 50}, 2 Anggota per Pemesanan)}
+\label{tab:warkuota}
+\centering
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Tier ($n$)} & \textbf{Tanggal Uji} & \textbf{Slot Diminta} & \textbf{201 / 409 / Err} & \textbf{Durasi} & \textbf{Min / Avg / Maks (ms)} & \textbf{Sebaran Node} & \textbf{Sisa Kuota DB} & \textbf{Total Anggota DB} \\
+\midrule
+Tier A (30) & \texttt{2026-12-29} & 60 & 25 / 5 / 0 & 304 ms & 122,51 / 273,64 / 303,39 & 7 / 8 / 7 / 8 & 0 & 50 \\
+Tier B (60) & \texttt{2026-12-30} & 120 & 25 / 35 / 0 & 310 ms & 119,90 / 285,42 / 308,29 & 15 / 14 / 16 / 15 & 0 & 50 \\
+Tier C (100) & \texttt{2026-12-31} & 200 & 25 / 75 / 0 & 370 ms & 122,80 / 306,54 / 368,12 & 25 / 26 / 25 / 24 & 0 & 50 \\
+\bottomrule
+\multicolumn{9}{l}{\footnotesize Keterangan urutan sebaran node: \texttt{Web-1} / \texttt{Web-2} / \texttt{Web-3} / \texttt{Web-4}. Audit MariaDB memverifikasi 0\% \textit{overselling} pada ketiga tanggal.}
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/chart-war-kuota.png}
+\caption{Hasil uji konkurensi \textit{war kuota} pada klaster AWS GunungKu untuk Tier A ($n=30$), Tier B ($n=60$), dan Tier C ($n=100$): (a) distribusi hasil transaksi \texttt{201 Created} dan \texttt{409 Conflict} terhadap batas kuota 25 pemesanan, serta (b) perbandingan latensi minimum, rata-rata, dan maksimum.}
+\label{fig:chart-warkuota}
+\end{figure*}
+
+Audit baca-saja langsung terhadap tabel \texttt{daily\_quotas} dan \texttt{bookings} di \texttt{gunungku-db} mengonfirmasi nilai \texttt{remaining\_quota = 0}, jumlah baris transaksi sah tepat 25, dan akumulasi \texttt{member\_count} tepat 50 pada ketiga tanggal uji. Temuan ini membuktikan tingkat \textit{overselling} 0\% di bawah perebutan kuota lintas empat node EC2 Web, sejalan dengan karakteristik ketepatan penguncian pesimistik yang dilaporkan oleh Meena \cite{meena2026} serta Supandi dan Prastowo \cite{supandi2026}.
+
+Dari sisi kinerja, kenaikan beban lebih dari tiga kali lipat (dari $n=30$ menjadi $n=100$ permintaan paralel) hanya menaikkan rata-rata latensi sebesar 32,90 ms (12,0\%), yaitu dari 273,64 ms menjadi 306,54 ms, dengan latensi maksimum 368,12 ms dan total durasi seluruh gelombang selesai dalam 370 ms. Nilai tersebut masih jauh di bawah lonjakan latensi 4,4 detik p95 pada beban 400 pengguna yang dicatat Meena \cite{meena2026}. Ada tiga faktor teknis yang menahan kenaikan antrean kunci pada GunungKu: cakupan transaksi InnoDB dibuat ringkas dan langsung mengarah pada satu baris melalui indeks unik \texttt{uq\_daily\_quotas\_trail\_date}, eksekusi paralel di tiap node memanfaatkan \textit{goroutine} Go yang ringan \cite{kamarudin2026}, serta ukuran \textit{connection pool} yang dibatasi ($15 \times 4 = 60$ koneksi) mencegah penumpukan konteks berlebih di MariaDB. Selain itu, ALB tetap membagi lonjakan trafik secara seimbang di keempat node (25/26/25/24 pada Tier C).
+
+\subsection{Analisis Failover Node, Pemulihan Otomatis, dan Keterbatasan Arsitektur}
+Hasil pengujian \textit{failover} dan pemulihan otomatis pada \texttt{Web-1} dirangkum pada Tabel~\ref{tab:failover} dan diperlihatkan secara kronologis pada Gambar~\ref{fig:chart-failover}. Pada fase \textit{baseline}, seluruh 12 \textit{probe} mengembalikan \texttt{200 OK} dengan sebaran merata di keempat node dan rata-rata latensi 356,40 ms.
+
+\begin{table*}[!t]
+\caption{Ringkasan Hasil Uji Failover dan Pemulihan Otomatis Node \texttt{Web-1} (Interval Probe 1 Detik)}
+\label{tab:failover}
+\centering
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Fase Eksperimen} & \textbf{Total Probe} & \textbf{HTTP 200 / 502} & \textbf{JWT Drop} & \textbf{Sebaran Node (200 OK)} & \textbf{Avg Latensi (ms)} \\
+\midrule
+Baseline (4 node aktif) & 12 & 12 / 0 & 0 & \texttt{Web-1}: 3, \texttt{Web-2}: 2, \texttt{Web-3}: 3, \texttt{Web-4}: 4 & 356,40 \\
+Failover (\texttt{Web-1} mati, 45 dtk) & 45 & 37 / 8 & 0 & \texttt{Web-2}: 13, \texttt{Web-3}: 13, \texttt{Web-4}: 11 & 353,37 \\
+Recovery (\texttt{Web-1} hidup, 36 dtk) & 36 & 36 / 0 & 0 & \texttt{Web-1}: 3, \texttt{Web-2}: 11, \texttt{Web-3}: 9, \texttt{Web-4}: 13 & 354,37 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/chart-failover-timeline.png}
+\caption{Linimasa respons \texttt{GET /admin/health} berinterval 1 detik selama injeksi gangguan pada \texttt{Web-1} ($t=13,46$ dtk) hingga pemulihan otomatis ($t=84,27$ dtk).}
+\label{fig:chart-failover}
+\end{figure*}
+
+Setelah layanan \texttt{gunungku.service} dihentikan pada \texttt{Web-1} saat $t=13,46$ detik, tercatat 8 respons sementara \texttt{HTTP 502 Bad Gateway} antara $t=15,46$ detik dan $t=41,47$ detik (jendela sekitar 28,01 detik sejak gangguan disuntikkan). Respons \texttt{502} terjadi ketika ALB masih meneruskan sebagian koneksi ke \texttt{Web-1} sebelum ambang kegagalan pemeriksaan kesehatan terpenuhi. Begitu \texttt{Web-1} dikeluarkan dari rotasi setelah $t=41,47$ detik, 100\% trafik berikutnya dialihkan ke \texttt{Web-2}, \texttt{Web-3}, dan \texttt{Web-4} dengan rata-rata latensi tetap stabil (353,37 ms) dan tanpa satu pun sesi JWT yang terputus (\texttt{0 JWT Drop}). Dibandingkan waktu \textit{failover} di bawah 10 detik pada penelitian Suseno dkk. \cite{suseno2026}, jendela 28,01 detik pada pengujian ini secara langsung mencerminkan pengaturan interval pemeriksaan kesehatan dan ambang \textit{unhealthy} pada \textit{Target Group}; memperketat interval ke 5 detik dengan ambang kegagalan 2 kali secara teknis dapat memperpendek jendela \texttt{502} tersebut.
+
+Pada fase pemulihan, layanan \texttt{gunungku.service} dinyalakan kembali pada $t=60,26$ detik. Seluruh 36 \textit{probe} selama fase ini mengembalikan \texttt{200 OK} tanpa satu pun galat. \texttt{Web-1} secara otomatis lulus pemeriksaan kesehatan ALB dan kembali menerima trafik pada $t=84,27$ detik (+24,01 detik setelah dimulai ulang), diikuti permintaan ke-2 (+29,01 detik) dan ke-3 (+30,01 detik). Pemeriksaan akhir 8 permintaan \texttt{/health} pasca eksperimen juga mengonfirmasi kembalinya distribusi seimbang di keempat node (2 permintaan per node).
+
+Meskipun hasil pengujian memvalidasi ketahanan lapisan aplikasi dan konsistensi transaksi, eksperimen ini memiliki dua keterbatasan arsitektur yang perlu dicatat secara terbuka. Pertama, seluruh lima instans EC2 masih ditempatkan pada satu \textit{Availability Zone} (\texttt{ap-southeast-2b}), sehingga toleransi kegagalan hanya melindungi dari matinya proses atau instans tunggal dan belum tahan terhadap gangguan tingkat pusat data (Multi-AZ). Kedua, lapisan penyimpanan masih bertumpu pada satu instans EC2 MariaDB (\texttt{gunungku-db}) yang menjadi titik kegagalan tunggal pada tingkat data. Untuk penerapan produksi skala nasional, pemisahan instans lintas minimal dua \textit{Availability Zone} serta peningkatan basis data ke replikasi Multi-AZ atau Amazon RDS Multi-AZ menjadi langkah lanjutan yang diperlukan.
 
 \section{Kesimpulan}
 % TODO Tahap 7: Jawaban atas tujuan dan saran pengembangan.
